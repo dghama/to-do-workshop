@@ -33,9 +33,9 @@ As a [user role], I want [capability], so that [business value].
 
 ### 1.4 Related Work Items
 
-| Jira ID | Relationship | Description |
-| --- | --- | --- |
-| [ID] | Depends on / Blocks / Relates to / Parent | [Description] |
+| Jira ID | Relationship                              | Description   |
+| ------- | ----------------------------------------- | ------------- |
+| [ID]    | Depends on / Blocks / Relates to / Parent | [Description] |
 
 ---
 
@@ -79,10 +79,10 @@ Describe the scenarios necessary to validate the feature.
 
 Each requirement must be independently testable and traceable.
 
-| ID | Requirement | Source | Classification |
-| --- | --- | --- | --- |
-| FR-001 | The system MUST [behavior] | Jira AC1 | Explicit |
-| FR-002 | The system MUST [behavior] | Jira AC2 | Explicit |
+| ID     | Requirement                | Source   | Classification |
+| ------ | -------------------------- | -------- | -------------- |
+| FR-001 | The system MUST [behavior] | Jira AC1 | Explicit       |
+| FR-002 | The system MUST [behavior] | Jira AC2 | Explicit       |
 
 Classification:
 
@@ -103,9 +103,9 @@ Rules:
 
 ### 4.1 Business Rules
 
-| ID | Rule | Source | Classification |
-| --- | --- | --- | --- |
-| BR-001 | [Business rule] | [Jira reference] | Explicit |
+| ID     | Rule            | Source           | Classification |
+| ------ | --------------- | ---------------- | -------------- |
+| BR-001 | [Business rule] | [Jira reference] | Explicit       |
 
 ### 4.2 Constraints
 
@@ -123,9 +123,9 @@ Include this section when the feature introduces or modifies data.
 
 **Entity: [Name]**
 
-| Attribute | Description | Required | Constraints |
-| --- | --- | --- | --- |
-| [Attribute] | [Description] | Yes/No | [Constraint] |
+| Attribute   | Description   | Required | Constraints  |
+| ----------- | ------------- | -------- | ------------ |
+| [Attribute] | [Description] | Yes/No   | [Constraint] |
 
 ### 5.2 Data Validation
 
@@ -148,14 +148,14 @@ Include when the feature has a UI impact.
 
 ### 6.2 UI States
 
-| State | Expected Behavior |
-| --- | --- |
-| Initial | [Expected state] |
-| Loading | [Expected state] |
-| Success | [Expected state] |
-| Empty | [Expected state] |
-| Error | [Expected state] |
-| Disabled | [Expected state] |
+| State    | Expected Behavior |
+| -------- | ----------------- |
+| Initial  | [Expected state]  |
+| Loading  | [Expected state]  |
+| Success  | [Expected state]  |
+| Empty    | [Expected state]  |
+| Error    | [Expected state]  |
+| Disabled | [Expected state]  |
 
 ### 6.3 Interaction Rules
 
@@ -181,11 +181,11 @@ Apply relevant accessibility requirements according to the project's accessibili
 
 Include only quality attributes relevant to this feature.
 
-| Category | Requirement | Source |
-| --- | --- | --- |
-| Performance | [Expected performance] | [Source] |
-| Security | [Security requirement] | [Source] |
-| Reliability | [Reliability requirement] | [Source] |
+| Category      | Requirement                 | Source   |
+| ------------- | --------------------------- | -------- |
+| Performance   | [Expected performance]      | [Source] |
+| Security      | [Security requirement]      | [Source] |
+| Reliability   | [Reliability requirement]   | [Source] |
 | Accessibility | [Accessibility requirement] | [Source] |
 | Compatibility | [Compatibility requirement] | [Source] |
 
@@ -197,8 +197,8 @@ Do not invent numerical targets or compliance requirements.
 
 Define observable and measurable outcomes.
 
-| ID | Criterion | Validation Method |
-| --- | --- | --- |
+| ID     | Criterion                     | Validation Method     |
+| ------ | ----------------------------- | --------------------- |
 | SC-001 | [Expected measurable outcome] | [Test or measurement] |
 
 Success criteria must be linked to business objectives or explicitly approved quality targets.
@@ -209,16 +209,16 @@ Success criteria must be linked to business objectives or explicitly approved qu
 
 ### 9.1 Assumptions
 
-| ID | Assumption | Rationale | Validation Status |
-| --- | --- | --- | --- |
-| A-001 | [Assumption] | [Reason] | Unconfirmed |
+| ID    | Assumption   | Rationale | Validation Status |
+| ----- | ------------ | --------- | ----------------- |
+| A-001 | [Assumption] | [Reason]  | Unconfirmed       |
 
 Never silently convert an assumption into a confirmed business rule.
 
 ### 9.2 Open Questions
 
-| ID | Question | Impact | Owner |
-| --- | --- | --- | --- |
+| ID    | Question              | Impact   | Owner               |
+| ----- | --------------------- | -------- | ------------------- |
 | Q-001 | [Unresolved question] | [Impact] | Product / Technical |
 
 ### 9.3 Clarifications
@@ -263,10 +263,10 @@ Include only when the feature requires detailed workflow documentation.
 
 ## 11. Requirement Traceability
 
-| Jira Source | Scenario | Requirement | Validation |
-| --- | --- | --- | --- |
-| Jira AC1 | US-01 | FR-001 | Test scenario |
-| Jira AC2 | US-01 | FR-002 | Test scenario |
+| Jira Source | Scenario | Requirement | Validation    |
+| ----------- | -------- | ----------- | ------------- |
+| Jira AC1    | US-01    | FR-001      | Test scenario |
+| Jira AC2    | US-01    | FR-002      | Test scenario |
 
 Every functional requirement must have a traceable source or an explicit inferred/proposed classification.
 

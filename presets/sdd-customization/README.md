@@ -21,15 +21,15 @@ guidance continues to apply through the Constitution and command contributions.
 
 ## Lifecycle responsibilities
 
-| Phase | SDD customization | Separate responsibility |
-| --- | --- | --- |
-| Constitution | Keep updates focused on durable, evidence-based governance | Project-specific principles belong to the consuming repository |
-| Specify | Elicit outcomes, use cases, source traceability, and relevant UI states | Repository quality policies and naming rules stay in their own presets |
-| Clarify | Inspect available sources, preserve decisions, and report blocking ambiguity | External Jira access remains integration-dependent |
-| Plan | Connect design and area-specific impact to requirements and repository evidence | Repository and Constitution checks remain in Constitution-alignment |
-| Tasks | Map implementation and verification work to stable requirement references | Dependency and verification rules remain with the effective task policy |
-| Analyze | Verify explicit requirement coverage and preserve read-only behavior | The core analysis command owns its report structure and severity model |
-| Implement | Stay within approved scope, pause for product decisions, report deviations | Branching and lifecycle hooks remain with Git/Jira integrations |
+| Phase        | SDD customization                                                               | Separate responsibility                                                 |
+| ------------ | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Constitution | Keep updates focused on durable, evidence-based governance                      | Project-specific principles belong to the consuming repository          |
+| Specify      | Elicit outcomes, use cases, source traceability, and relevant UI states         | Repository quality policies and naming rules stay in their own presets  |
+| Clarify      | Inspect available sources, preserve decisions, and report blocking ambiguity    | External Jira access remains integration-dependent                      |
+| Plan         | Connect design and area-specific impact to requirements and repository evidence | Repository and Constitution checks remain in Constitution-alignment     |
+| Tasks        | Map implementation and verification work to stable requirement references       | Dependency and verification rules remain with the effective task policy |
+| Analyze      | Verify explicit requirement coverage and preserve read-only behavior            | The core analysis command owns its report structure and severity model  |
+| Implement    | Stay within approved scope, pause for product decisions, report deviations      | Branching and lifecycle hooks remain with Git/Jira integrations         |
 
 Constitution-alignment remains responsible for repository-grounded quality
 criteria and verification policy. Jira-branching remains responsible for Jira

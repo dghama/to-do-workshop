@@ -30,7 +30,7 @@ Implement SCRUM-16 as a new task creation flow across the existing React web app
 
 ## Constitution Check
 
-*GATE: Passes before Phase 0 research, subject to the migration and contract checks below.*
+_GATE: Passes before Phase 0 research, subject to the migration and contract checks below._
 
 - **I. Modular Monolith**: PASS. `apps/web` will own the form and browser behavior; `apps/api` will own the HTTP create route and persistence service; `packages/shared` will own shared create contracts.
 - **II. Cohesive Modules and Stable Contracts**: PASS. New `tasks` feature modules and explicit Zod schemas follow existing module boundaries.
@@ -119,11 +119,11 @@ Migration verification will use the repository's isolated PostgreSQL workflow. B
 
 ## Feature Impact Assessment
 
-| Area | Classification | Repository evidence and affected requirements | Validation |
-| --- | --- | --- | --- |
-| Database | New | Existing `Task` model in `apps/api/prisma/schema.prisma` gains description and schedule fields for FR-002/FR-003/FR-004/BR-002/BR-003/BR-005. | Add and migrate a reviewed Prisma migration; test against isolated PostgreSQL. |
-| Backend / API | New | No task API module exists; `apps/api/src/app.ts` provides `/api/v1` mounting and shared validation/error patterns. FR-001 through FR-013 apply. | Unit and Supertest integration tests for validation, persistence, success, and failure. |
-| Frontend / UI | New | No task workflow exists; existing React modules and UI state components are reusable for FR-009/FR-011 through FR-015. | React Testing Library unit tests, Playwright journey, automated axe-style checks, and manual keyboard/screen-reader review. |
-| CI/CD | Existing functionality | Existing `.github/workflows` quality gates already cover lint, typecheck, tests, migrations, Semgrep, and Gitleaks. | Run applicable documented commands and inspect CI mapping; no new pipeline layer. |
-| Unit testing | New | `apps/web/src/**/*.test.tsx` and `apps/api/src/**/*.test.ts` patterns are established; validation and UI state need focused coverage. | Jest/React Testing Library and API unit tests. |
-| E2E testing | New | `tests/e2e/specs/browser` and `tests/e2e/specs/api` establish Playwright organization. | Browser and API Playwright scenarios for success, validation, and save failure. |
+| Area          | Classification         | Repository evidence and affected requirements                                                                                                   | Validation                                                                                                                  |
+| ------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Database      | New                    | Existing `Task` model in `apps/api/prisma/schema.prisma` gains description and schedule fields for FR-002/FR-003/FR-004/BR-002/BR-003/BR-005.   | Add and migrate a reviewed Prisma migration; test against isolated PostgreSQL.                                              |
+| Backend / API | New                    | No task API module exists; `apps/api/src/app.ts` provides `/api/v1` mounting and shared validation/error patterns. FR-001 through FR-013 apply. | Unit and Supertest integration tests for validation, persistence, success, and failure.                                     |
+| Frontend / UI | New                    | No task workflow exists; existing React modules and UI state components are reusable for FR-009/FR-011 through FR-015.                          | React Testing Library unit tests, Playwright journey, automated axe-style checks, and manual keyboard/screen-reader review. |
+| CI/CD         | Existing functionality | Existing `.github/workflows` quality gates already cover lint, typecheck, tests, migrations, Semgrep, and Gitleaks.                             | Run applicable documented commands and inspect CI mapping; no new pipeline layer.                                           |
+| Unit testing  | New                    | `apps/web/src/**/*.test.tsx` and `apps/api/src/**/*.test.ts` patterns are established; validation and UI state need focused coverage.           | Jest/React Testing Library and API unit tests.                                                                              |
+| E2E testing   | New                    | `tests/e2e/specs/browser` and `tests/e2e/specs/api` establish Playwright organization.                                                          | Browser and API Playwright scenarios for success, validation, and save failure.                                             |

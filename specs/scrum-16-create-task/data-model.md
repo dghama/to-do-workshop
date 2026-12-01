@@ -2,17 +2,17 @@
 
 ## Task
 
-| Field | Type | Required | Validation and behavior |
-| --- | --- | --- | --- |
-| `id` | UUID | System-generated | Unique immutable identity |
-| `title` | String | Yes | Trimmed for validation; must contain at least one non-whitespace character |
-| `description` | String | No | Optional text |
-| `scheduledDate` | Local ISO date string | No | Optional `YYYY-MM-DD` calendar date |
-| `startTime` | Local wall-clock string | No | Optional `HH:mm` |
-| `endTime` | Local wall-clock string | No | Optional `HH:mm`; when paired with `startTime`, must be later on the same local date |
-| `completed` | Boolean | Yes | Defaults to `false` for a new task |
-| `createdAt` | Timestamp | System-generated | Creation time |
-| `updatedAt` | Timestamp | System-generated | Last update time |
+| Field           | Type                    | Required         | Validation and behavior                                                              |
+| --------------- | ----------------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| `id`            | UUID                    | System-generated | Unique immutable identity                                                            |
+| `title`         | String                  | Yes              | Trimmed for validation; must contain at least one non-whitespace character           |
+| `description`   | String                  | No               | Optional text                                                                        |
+| `scheduledDate` | Local ISO date string   | No               | Optional `YYYY-MM-DD` calendar date                                                  |
+| `startTime`     | Local wall-clock string | No               | Optional `HH:mm`                                                                     |
+| `endTime`       | Local wall-clock string | No               | Optional `HH:mm`; when paired with `startTime`, must be later on the same local date |
+| `completed`     | Boolean                 | Yes              | Defaults to `false` for a new task                                                   |
+| `createdAt`     | Timestamp               | System-generated | Creation time                                                                        |
+| `updatedAt`     | Timestamp               | System-generated | Last update time                                                                     |
 
 ## State transitions
 

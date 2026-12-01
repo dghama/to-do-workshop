@@ -1,5 +1,4 @@
-﻿
-# Specification Quality Checklist: Create a Task
+﻿# Specification Quality Checklist: Create a Task
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-11-26

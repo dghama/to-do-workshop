@@ -14,10 +14,11 @@ services:
       NODE_ENV: development
     volumes:
       - ./apps/api/src:/workspace/apps/api/src
+      - api-generated:/workspace/apps/api/src/generated
       - ./apps/api/prisma:/workspace/apps/api/prisma
       - ./apps/api/nodemon.json:/workspace/apps/api/nodemon.json:ro
       - ./packages/shared/src:/workspace/packages/shared/src
-      - ./packages/shared/dist:/workspace/packages/shared/dist
+      - shared-dist:/workspace/packages/shared/dist
     develop:
       watch:
         - action: rebuild
@@ -46,7 +47,7 @@ services:
       - ./apps/web/index.html:/workspace/apps/web/index.html:ro
       - ./apps/web/vite.config.ts:/workspace/apps/web/vite.config.ts:ro
       - ./packages/shared/src:/workspace/packages/shared/src
-      - ./packages/shared/dist:/workspace/packages/shared/dist
+      - shared-dist:/workspace/packages/shared/dist
     develop:
       watch:
         - action: rebuild
@@ -57,3 +58,7 @@ services:
           path: ./pnpm-lock.yaml
         - action: rebuild
           path: ./apps/web/Dockerfile
+
+volumes:
+  api-generated:
+  shared-dist:

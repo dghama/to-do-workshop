@@ -156,9 +156,29 @@ jobs:
   e2e:
     name: Playwright browser and API tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: todo_ci
+          POSTGRES_USER: todo_ci
+          POSTGRES_PASSWORD: todo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U todo_ci -d todo_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      TODO_E2E_DATABASE_URL: ${{ format('postgresql://{0}:{0}@127.0.0.1:5432/todo_ci?schema=public', 'todo_ci') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-node-pnpm
+      - name: Apply committed Prisma migrations
+        env:
+          DATABASE_URL: ${{ env.TODO_E2E_DATABASE_URL }}
+        run: corepack pnpm db:migrate
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin

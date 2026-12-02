@@ -28,12 +28,14 @@ RUN pnpm install --filter @todo/web... --frozen-lockfile
 
 COPY . .
 RUN pnpm --filter @todo/shared build
+RUN chown -R node:node /workspace
 
 ENV NODE_ENV=development
 ENV VITE_API_BASE_URL=http://localhost:3000/api/v1
 EXPOSE 5173
 
 WORKDIR /workspace/apps/web
+USER node
 CMD ["pnpm", "dev"]
 
 FROM nginx:1.29-alpine AS runtime

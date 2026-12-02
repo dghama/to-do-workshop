@@ -31,8 +31,10 @@ RUN pnpm install --filter @todo/api... --frozen-lockfile
 
 COPY . .
 RUN pnpm --filter @todo/shared build
+RUN mkdir -p /workspace/apps/api/src/generated && chown -R node:node /workspace
 
 WORKDIR /workspace/apps/api
+USER node
 CMD ["pnpm", "dev:watch"]
 
 FROM base AS production-deps

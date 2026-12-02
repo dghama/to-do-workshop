@@ -60,7 +60,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml config
 corepack pnpm docker:down
 ```
 
-`docker:dev` runs the same nodemon/Vite reload loops inside containers. `docker:dev:watch` watches `package.json`, lockfile, and Dockerfile changes that a bind mount cannot apply. Validate the combined configuration with the `config` command before starting the stack.
+`docker:dev` runs the same nodemon/Vite reload loops inside non-root containers. Generated Prisma files and shared build output use Docker volumes so they remain writable independently of host file ownership; the API and web containers share the build output volume. `docker:dev:watch` watches `package.json`, lockfile, and Dockerfile changes that a bind mount cannot apply. Validate the combined configuration with the `config` command before starting the stack.
 
 Never put staging/production secrets in source control. Populate ignored local files or inject secret-manager values in deployments. Migration tests always use a disposable database. If deployment is added later, use protected GitHub Environments with environment-scoped secrets rather than exposing production values to pull-request jobs. No environment action removes volumes or performs a schema reset.
 

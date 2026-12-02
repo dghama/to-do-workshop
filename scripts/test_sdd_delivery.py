@@ -95,6 +95,18 @@ class DeliveryChecks(unittest.TestCase):
                     sdd_delivery.create_pr()
                 run.assert_not_called()
 
+    def test_agent_args_preserve_permissions_and_reject_agent_overrides(self):
+        env = {"SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS": '--allow-tool "shell(git:*)"'}
+        with patch.dict(os.environ, env):
+            self.assertEqual(
+                sdd_delivery.copilot_agent_args(),
+                '--agent sdd-delivery --allow-tool "shell(git:*)"',
+            )
+            for value in ("--agent other", "--agent=other", '--allow-tool "unclosed'):
+                os.environ["SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS"] = value
+                with self.assertRaises(ValueError):
+                    sdd_delivery.copilot_agent_args()
+
     def test_existing_pr_is_returned_without_creating_another(self):
         body = self.root / "body.md"
         body.write_text("## Summary\n", encoding="utf-8")

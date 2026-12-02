@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,14 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURE_PATTERN = r"specs/[a-z][a-z0-9]*-[0-9]+-[a-z0-9]+(?:-[a-z0-9]+){0,4}"
+
+
+def copilot_agent_args():
+    extra = os.environ.get("SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS", "").strip()
+    tokens = shlex.split(extra)
+    if any(token == "--agent" or token.startswith("--agent=") for token in tokens):
+        raise ValueError("Remove --agent from SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS; the workflow selects sdd-delivery.")
+    return "--agent sdd-delivery" + (" " + extra if extra else "")
 
 
 def run(*args, capture=False, env=None, timeout=120):
@@ -177,7 +186,9 @@ def main():
     operations = {"preflight": preflight, "persistence": persistence, "pr": create_pr}
     if len(sys.argv) != 2:
         raise ValueError("Expected one operation.")
-    if sys.argv[1] in {"spec", "plan", "tasks", "completion"}:
+    if sys.argv[1] == "agent-args":
+        print(copilot_agent_args())
+    elif sys.argv[1] in {"spec", "plan", "tasks", "completion"}:
         check_artifact(sys.argv[1])
     elif sys.argv[1] in operations:
         operations[sys.argv[1]]()

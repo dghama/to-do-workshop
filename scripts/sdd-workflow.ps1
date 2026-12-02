@@ -65,9 +65,38 @@ foreach ($entry in $WorkflowInput) {
     $argsList += @('-i', $entry)
 }
 
-$env:SPECIFY_FEATURE_DIRECTORY = $Feature -replace '\\', '/'
-$env:SPECKIT_COPILOT_ALLOW_ALL_TOOLS = '0'
 $python = Get-Command python -ErrorAction Stop
-$env:SPECKIT_PYTHON_EXECUTABLE = $python.Source
-& specify @argsList
-exit $LASTEXITCODE
+$integration = Get-Content -LiteralPath '.specify\integration.json' -Raw | ConvertFrom-Json
+if ($integration.default_integration -ne 'copilot' -or
+    $integration.integration_settings.copilot.parsed_options.skills -ne $true) {
+    throw 'SDD delivery requires the Copilot integration in skills mode.'
+}
+if (-not (Test-Path -LiteralPath '.github\agents\sdd-delivery.agent.md' -PathType Leaf)) {
+    throw 'The sdd-delivery custom agent is missing.'
+}
+$agentArgs = & $python.Source '.\scripts\sdd_delivery.py' agent-args
+if ($LASTEXITCODE -ne 0) { throw 'Unable to configure the SDD delivery agent.' }
+
+$envNames = @(
+    'SPECIFY_FEATURE_DIRECTORY',
+    'SPECKIT_COPILOT_ALLOW_ALL_TOOLS',
+    'SPECKIT_PYTHON_EXECUTABLE',
+    'SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS'
+)
+$previous = @{}
+foreach ($name in $envNames) {
+    $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+}
+try {
+    $env:SPECIFY_FEATURE_DIRECTORY = $Feature -replace '\\', '/'
+    $env:SPECKIT_COPILOT_ALLOW_ALL_TOOLS = '0'
+    $env:SPECKIT_PYTHON_EXECUTABLE = $python.Source
+    $env:SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS = $agentArgs
+    & specify @argsList
+    $exitCode = $LASTEXITCODE
+} finally {
+    foreach ($name in $envNames) {
+        [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process')
+    }
+}
+exit $exitCode

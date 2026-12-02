@@ -6,6 +6,21 @@ PR. Existing features skip Specify. It requires the project's ratified
 constitution and the installed Copilot skills/presets. It does not update the
 constitution, create it automatically, deploy, merge, or push.
 
+## Custom agent
+
+Select the repository agent `sdd-delivery` in Copilot to guide you through
+starting and reviewing this workflow. The wrapper also selects this agent for
+each Copilot command stage using `--agent sdd-delivery`; the stage still invokes
+its own installed `/speckit-...` skill. The agent guides review but cannot
+approve a gate for you.
+
+This requires the project's Copilot integration in **skills mode**, not
+commands mode. The wrapper checks the active integration on every start and
+resume. It preserves any existing `SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS`
+permissions but rejects another `--agent` setting to avoid ambiguous dispatch.
+These runtime arguments are not stored in a workflow run; set required
+permissions again in each shell used to resume it.
+
 ## Prerequisites and safety
 
 - Start in a dedicated feature worktree, at its repository root, with Python

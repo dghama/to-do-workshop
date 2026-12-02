@@ -21,3 +21,15 @@ Use one classification per included area:
 
 Remove rows that are unrelated to the feature. Do not add a new tool, pipeline,
 or test layer solely to fill in this assessment.
+
+## Feature Risk and Verification Decisions
+
+For relevant areas, record evidence, affected requirements, decisions and
+unresolved blockers. Omit an area if it is unrelated to the feature.
+
+| Area | Decisions and evidence | Verification or blocker |
+| --- | --- | --- |
+| Security and ownership | <Actors, trust boundary, ownership, access controls and source> | <Allowed/denied checks or unresolved decision> |
+| Data and migration | <Persistence, compatibility, preservation and recovery> | <Isolated real-store and migration checks> |
+| API / UI | <Affected contracts, screens and observable outcomes> | <Contract, integration and journey checks> |
+| Accessibility | <Relevant interactions, support targets and available tools> | <Automated and manual checks or reason unavailable> |

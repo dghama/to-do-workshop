@@ -3,7 +3,7 @@ schema_version: '1.0'
 preset:
   id: 'sdd-customization'
   name: 'SDD Customization'
-  version: '1.2.0'
+  version: '1.3.0'
   description: 'Add reusable, integration-neutral guidance across the Spec Kit SDD lifecycle'
 
 requires:
@@ -20,6 +20,11 @@ provides:
       name: 'plan-template'
       file: 'templates/plan-template.md'
       description: 'Record relevant technical impact classifications in the implementation plan'
+      strategy: 'append'
+    - type: 'template'
+      name: 'tasks-template'
+      file: 'templates/tasks-template.md'
+      description: 'Add a risk-based task and dependency planning structure'
       strategy: 'append'
     - type: 'command'
       name: 'speckit.constitution'

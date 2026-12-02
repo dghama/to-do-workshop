@@ -9,9 +9,10 @@ specify preset add --dev .\presets\sdd-customization --priority 9
 The preset adds integration-neutral guidance to the Spec Kit Constitution,
 Specify, Clarify, Plan, Tasks, Analyze, Implement, Checklist, and Converge
 commands. It replaces the core specification template with the numbered,
-Jira-traceable specification structure and appends a relevant-area impact
-assessment to the plan template. The specification continues to be generated
-in the resolved feature's `spec.md`; existing specifications are not rewritten.
+Jira-traceable specification structure and appends relevant-area impact and
+risk assessments to the plan template. It also appends risk-based task planning
+guidance to the tasks template. The specification continues to be generated in
+the resolved feature's `spec.md`; existing feature artifacts are not rewritten.
 Missing Jira information must be identified rather than invented.
 
 Priority 9 makes the replacement win over the default-priority
@@ -36,6 +37,12 @@ criteria and verification policy. Jira-branching remains responsible for Jira
 issue naming and branch conventions. The Git extension remains responsible for
 Git commands and lifecycle hooks. These are optional independent integrations;
 this preset does not require or configure them.
+
+Plan and Tasks guidance adapts to the feature: it surfaces unknown access and
+ownership decisions as blockers, addresses data preservation and isolated
+real-store testing for persistence changes, and plans API, UI, and accessibility
+verification where relevant. It does not impose a particular product policy,
+database, accessibility tool, or test framework on consuming projects.
 
 ## Source and generated artifacts
 
@@ -62,7 +69,12 @@ python .\scripts\validate-sdd-preset.py
 ```
 
 Then update the installed preset and inspect the resolved command and template
-composition. The validation script requires PyYAML, which is also used by the
+composition with `specify artifact info template:plan-template --json` and
+`specify artifact info template:tasks-template --json`. Confirm that other
+installed template layers, including Constitution-alignment when present, are
+still visible and not hidden. Rerun Plan or Tasks explicitly to apply the updated
+guidance to an existing feature; updating a preset does not rewrite it.
+The validation script requires PyYAML, which is also used by the
 Spec Kit CLI. If `python` resolves to an unusable Microsoft Store alias, invoke
 the script with a working Python executable that has PyYAML installed.
 The PowerShell template resolver also needs a working Python with PyYAML. If

@@ -33,9 +33,9 @@
       "installed_at": "2026-11-26T11:40:24.406004+00:00"
     },
     "sdd-customization": {
-      "version": "1.2.0",
+      "version": "1.3.0",
       "source": "local",
-      "manifest_hash": "sha256:96d0abe615b7d085defc18ce26b8c26b3fcbc422de98c90227f28567e3e5c3fa",
+      "manifest_hash": "sha256:c43866cdf62077caa9483734de9b1d60e56e63b57938f5e16ca10407d7bcb75b",
       "enabled": true,
       "priority": 9,
       "registered_commands": {},
@@ -52,7 +52,7 @@
           "speckit-converge"
         ]
       },
-      "installed_at": "2026-11-26T11:46:37.430566+00:00"
+      "installed_at": "2026-12-02T11:52:33.381634+00:00"
     }
   }
 }

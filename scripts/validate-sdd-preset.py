@@ -33,6 +33,7 @@ def main():
     expected_sources = {
         ("template", "spec-template"): {"templates/spec-template.md"},
         ("template", "plan-template"): {"templates/plan-template.md"},
+        ("template", "tasks-template"): {"templates/tasks-template.md"},
         ("command", "speckit.constitution"): {"commands/constitution.md"},
         ("command", "speckit.specify"): {"commands/specify.md"},
         ("command", "speckit.clarify"): {"commands/clarify.md"},
@@ -46,6 +47,7 @@ def main():
     required_strategies = {
         ("template", "spec-template"): "replace",
         ("template", "plan-template"): "append",
+        ("template", "tasks-template"): "append",
     }
     found_sources = {key: set() for key in expected_sources}
     common_context_targets = set()

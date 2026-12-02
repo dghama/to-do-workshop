@@ -9,6 +9,28 @@
   },
   "moduleFileExtensions": ["ts", "js", "json"],
   "moduleNameMapper": {
+    "^@api/(.*)\\.js$": "<rootDir>/src/$1",
+    "^@config/(.*)\\.js$": "<rootDir>/src/config/$1",
+    "^@constants/(.*)\\.js$": "<rootDir>/src/constants/$1",
+    "^@db/(.*)\\.js$": "<rootDir>/src/db/$1",
+    "^@docs/(.*)\\.js$": "<rootDir>/src/docs/$1",
+    "^@errors/(.*)\\.js$": "<rootDir>/src/errors/$1",
+    "^@logging/(.*)\\.js$": "<rootDir>/src/logging/$1",
+    "^@middleware/(.*)\\.js$": "<rootDir>/src/middleware/$1",
+    "^@modules/(.*)\\.js$": "<rootDir>/src/modules/$1",
+    "^@utils/(.*)\\.js$": "<rootDir>/src/utils/$1",
+    "^@test-utils/(.*)\\.js$": "<rootDir>/src/test-utils/$1",
+    "^@api/(.*)$": "<rootDir>/src/$1",
+    "^@config/(.*)$": "<rootDir>/src/config/$1",
+    "^@constants/(.*)$": "<rootDir>/src/constants/$1",
+    "^@db/(.*)$": "<rootDir>/src/db/$1",
+    "^@docs/(.*)$": "<rootDir>/src/docs/$1",
+    "^@errors/(.*)$": "<rootDir>/src/errors/$1",
+    "^@logging/(.*)$": "<rootDir>/src/logging/$1",
+    "^@middleware/(.*)$": "<rootDir>/src/middleware/$1",
+    "^@modules/(.*)$": "<rootDir>/src/modules/$1",
+    "^@utils/(.*)$": "<rootDir>/src/utils/$1",
+    "^@test-utils/(.*)$": "<rootDir>/src/test-utils/$1",
     "^(\\.{1,2}/.*)\\.js$": "$1"
   }
 }

@@ -1,11 +1,10 @@
-import pino from 'pino';
 import request from 'supertest';
-import { createApp } from '../../../app.js';
+import { API_HEALTH_PATH, API_READINESS_PATH } from '@todo/shared';
+import { createTestApp } from '@test-utils/app.js';
 
 describe('health module routes', () => {
   it('exposes liveness with standard request and security headers', async () => {
-    const app = createApp({ logger: pino({ enabled: false }) });
-    const response = await request(app).get('/api/v1/health');
+    const response = await request(createTestApp()).get(API_HEALTH_PATH);
 
     expect(response.status).toBe(200);
     expect(response.body.data).toEqual({ status: 'ok', service: 'api' });
@@ -14,13 +13,12 @@ describe('health module routes', () => {
   });
 
   it('reports database readiness failures without exposing internal errors', async () => {
-    const app = createApp({
-      logger: pino({ enabled: false }),
+    const app = createTestApp({
       checkDatabase: async () => {
         throw new Error('database is not configured in this test');
       },
     });
-    const response = await request(app).get('/api/v1/health/ready');
+    const response = await request(app).get(API_READINESS_PATH);
 
     expect(response.status).toBe(503);
     expect(response.body.error).toMatchObject({
@@ -32,11 +30,9 @@ describe('health module routes', () => {
   });
 
   it('reports readiness when the injected database check succeeds', async () => {
-    const app = createApp({
-      logger: pino({ enabled: false }),
-      checkDatabase: async () => {},
-    });
-    const response = await request(app).get('/api/v1/health/ready');
+    const response = await request(createTestApp({ checkDatabase: async () => {} })).get(
+      API_READINESS_PATH,
+    );
 
     expect(response.status).toBe(200);
     expect(response.body.data).toEqual({ status: 'ready' });

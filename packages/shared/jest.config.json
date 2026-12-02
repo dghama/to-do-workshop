@@ -1,0 +1,26 @@
+{
+  "rootDir": ".",
+  "roots": ["<rootDir>/src"],
+  "testEnvironment": "node",
+  "extensionsToTreatAsEsm": [".ts"],
+  "testMatch": ["**/*.test.ts"],
+  "transform": {
+    "^.+\\.[tj]sx?$": ["babel-jest", { "rootMode": "upward" }]
+  },
+  "moduleFileExtensions": ["ts", "js", "json"],
+  "moduleNameMapper": {
+    "^@shared/(.*)\\.js$": "<rootDir>/src/$1",
+    "^@constants/(.*)\\.js$": "<rootDir>/src/constants/$1",
+    "^@modules/(.*)\\.js$": "<rootDir>/src/modules/$1",
+    "^@schemas/(.*)\\.js$": "<rootDir>/src/schemas/$1",
+    "^@contracts/(.*)\\.js$": "<rootDir>/src/contracts/$1",
+    "^@test-utils/(.*)\\.js$": "<rootDir>/src/test-utils/$1",
+    "^@shared/(.*)$": "<rootDir>/src/$1",
+    "^@constants/(.*)$": "<rootDir>/src/constants/$1",
+    "^@modules/(.*)$": "<rootDir>/src/modules/$1",
+    "^@schemas/(.*)$": "<rootDir>/src/schemas/$1",
+    "^@contracts/(.*)$": "<rootDir>/src/contracts/$1",
+    "^@test-utils/(.*)$": "<rootDir>/src/test-utils/$1",
+    "^(\\.{1,2}/.*)\\.js$": "$1"
+  }
+}

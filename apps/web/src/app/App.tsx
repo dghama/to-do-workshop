@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { RouterProvider, type RouterProviderProps } from 'react-router';
-import { AppProviders } from './providers';
-import { createAppRouter } from './routes';
+import { AppProviders } from '@app/providers';
+import { createAppRouter } from '@app/navigation';
 
 type AppProps = {
   router?: RouterProviderProps['router'];

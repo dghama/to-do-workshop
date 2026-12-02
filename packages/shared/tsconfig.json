@@ -5,9 +5,18 @@
     "moduleResolution": "NodeNext",
     "rootDir": "src",
     "outDir": "dist",
-    "types": [],
+    "types": ["jest"],
     "declaration": true,
-    "sourceMap": true
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@shared/*": ["src/*"],
+      "@constants/*": ["src/constants/*"],
+      "@modules/*": ["src/modules/*"],
+      "@schemas/*": ["src/schemas/*"],
+      "@contracts/*": ["src/contracts/*"],
+      "@test-utils/*": ["src/test-utils/*"]
+    }
   },
   "include": ["src/**/*.ts"]
 }

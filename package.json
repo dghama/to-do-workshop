@@ -18,6 +18,7 @@
     "test": "corepack pnpm run test:unit && corepack pnpm run test:integration",
     "test:unit": "corepack pnpm --filter @todo/shared build && corepack pnpm --recursive --if-present test:unit",
     "test:integration": "corepack pnpm --filter @todo/shared build && corepack pnpm --filter @todo/api test:integration",
+    "test:migration": "corepack pnpm --filter @todo/shared build && corepack pnpm --filter @todo/api test:migration",
     "test:e2e": "corepack pnpm --filter @todo/e2e test:e2e",
     "test:api": "corepack pnpm --filter @todo/e2e test:api",
     "test:e2e:all": "corepack pnpm --filter @todo/e2e test:all",
@@ -28,7 +29,9 @@
     "db:migrate": "corepack pnpm --filter @todo/api db:migrate",
     "db:seed": "corepack pnpm --filter @todo/api db:seed",
     "docker:up": "docker compose up --build -d",
-    "docker:down": "docker compose down",
+    "docker:dev": "corepack pnpm --filter @todo/shared build && docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build",
+    "docker:dev:watch": "corepack pnpm --filter @todo/shared build && docker compose -f docker-compose.yml -f docker-compose.dev.yml watch",
+    "docker:down": "docker compose -f docker-compose.yml -f docker-compose.dev.yml down",
     "docker:logs": "docker compose logs -f",
     "docker:build": "docker compose build",
     "env": "corepack pnpm exec tsx scripts/environment.ts",
@@ -56,6 +59,8 @@
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
     "tsx": "catalog:",
+    "tsc-alias": "catalog:",
+    "nodemon": "catalog:",
     "simple-git-hooks": "catalog:"
   },
   "simple-git-hooks": {

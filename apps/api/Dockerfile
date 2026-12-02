@@ -16,6 +16,25 @@ COPY . .
 RUN pnpm --filter @todo/shared build
 RUN pnpm --filter @todo/api build
 
+FROM base AS development
+
+ENV NODE_ENV=development
+ENV API_PORT=3000
+EXPOSE 3000
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY packages/shared/package.json packages/shared/package.json
+COPY tests/e2e/package.json tests/e2e/package.json
+RUN pnpm install --filter @todo/api... --frozen-lockfile
+
+COPY . .
+RUN pnpm --filter @todo/shared build
+
+WORKDIR /workspace/apps/api
+CMD ["pnpm", "dev:watch"]
+
 FROM base AS production-deps
 
 ENV PRISMA_SKIP_POSTINSTALL_GENERATE=true

@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "babel-jest": "catalog:",
+    "@jest/globals": "catalog:",
     "@types/jest": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

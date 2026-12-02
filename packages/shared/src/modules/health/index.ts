@@ -1,3 +1,3 @@
-export * from './health.constants.js';
-export * from './health.schemas.js';
-export type * from './health.types.js';
+export * from '@modules/health/constants/index.js';
+export * from '@modules/health/schemas/index.js';
+export * from '@modules/health/types/index.js';

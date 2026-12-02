@@ -1,10 +1,27 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@e2e/*": ["src/*"],
+      "@config/*": ["config/*"],
+      "@constants/*": ["src/constants/*"],
+      "@data/*": ["src/data/*"],
+      "@factories/*": ["src/factories/*"],
+      "@fixtures/*": ["src/fixtures/*"],
+      "@mocks/*": ["src/mocks/*"],
+      "@pages/*": ["src/pages/*"],
+      "@components/*": ["src/components/*"],
+      "@clients/*": ["src/clients/*"],
+      "@steps/*": ["src/steps/*"],
+      "@utils/*": ["src/utils/*"],
+      "@test-types/*": ["src/types/*"],
+      "@assertions/*": ["src/assertions/*"]
+    }
   },
-  "include": ["playwright.config.ts", "src/**/*.ts", "specs/**/*.ts"]
+  "include": ["playwright.config.ts", "config/**/*.ts", "src/**/*.ts", "specs/**/*.ts"]
 }

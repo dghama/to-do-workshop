@@ -1,8 +1,9 @@
-import type { HealthResponse } from '../types/api.js';
+import type { HealthResponse, ReadinessResponse } from '@test-types/api';
 
-export function createHealthResponse(): HealthResponse {
-  return {
-    status: 'ok',
-    service: 'api',
-  };
+export function aHealthResponse(): HealthResponse {
+  return { status: 'ok', service: 'api' };
+}
+
+export function aReadinessResponse(): ReadinessResponse {
+  return { status: 'ready' };
 }

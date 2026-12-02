@@ -4,12 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "prisma generate && tsx watch src/server.ts",
-    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "dev": "nodemon --config nodemon.json",
+    "dev:watch": "nodemon --config nodemon.json",
+    "dev:tsx": "prisma generate && tsx watch src/server.ts",
+    "build": "prisma generate && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node dist/src/server.js",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
     "test:unit": "prisma generate && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.json --runInBand --testPathIgnorePatterns=integration",
-    "test:integration": "prisma generate && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.json --runInBand --runTestsByPath src/app.integration.test.ts src/modules/health/__tests__/health.routes.integration.test.ts",
+    "test:integration": "prisma generate && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.json --runInBand --runTestsByPath src/app/__tests__/app.integration.test.ts src/docs/__tests__/docs.routes.integration.test.ts src/modules/health/__tests__/health.routes.integration.test.ts src/modules/tasks/__tests__/tasks.routes.integration.test.ts",
+    "test:migration": "prisma generate && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.json --runInBand --runTestsByPath src/modules/tasks/__tests__/tasks.migration.integration.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed"
@@ -26,6 +29,7 @@
     "pg": "catalog:",
     "pino": "catalog:",
     "prisma": "catalog:",
+    "swagger-ui-express": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -36,8 +40,11 @@
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "@types/supertest": "catalog:",
+    "@types/swagger-ui-express": "catalog:",
     "pino-pretty": "catalog:",
     "supertest": "catalog:",
-    "tsx": "catalog:"
+    "tsx": "catalog:",
+    "tsc-alias": "catalog:",
+    "nodemon": "catalog:"
   }
 }

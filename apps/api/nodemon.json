@@ -1,0 +1,23 @@
+{
+  "watch": [
+    "src",
+    "prisma",
+    "../../packages/shared/src",
+    "../../tsconfig.base.json",
+    "nodemon.json",
+    "tsconfig.json",
+    "tsconfig.build.json"
+  ],
+  "ext": "ts,js,json,prisma",
+  "ignore": [
+    "src/**/*.test.ts",
+    "src/**/*.spec.ts",
+    "src/**/__tests__/**",
+    "src/generated/**",
+    "dist/**",
+    "node_modules/**"
+  ],
+  "exec": "pnpm --filter @todo/shared build && pnpm --filter @todo/api build && pnpm --filter @todo/api start",
+  "delay": 500,
+  "signal": "SIGTERM"
+}

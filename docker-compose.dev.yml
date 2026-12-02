@@ -1,0 +1,59 @@
+# Development overlay: use together with docker-compose.yml.
+# Source bind mounts let nodemon (API) and Vite HMR (web) react to edits
+# without rebuilding images; manifest changes still trigger a rebuild.
+
+# Pin the project so a staging NODE_ENV in .env cannot make this overlay
+# recreate containers in the staging stack.
+name: todo-workshop-development
+
+services:
+  api:
+    build:
+      target: development
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./apps/api/src:/workspace/apps/api/src
+      - ./apps/api/prisma:/workspace/apps/api/prisma
+      - ./apps/api/nodemon.json:/workspace/apps/api/nodemon.json:ro
+      - ./packages/shared/src:/workspace/packages/shared/src
+      - ./packages/shared/dist:/workspace/packages/shared/dist
+    develop:
+      watch:
+        - action: rebuild
+          path: ./apps/api/package.json
+        - action: rebuild
+          path: ./packages/shared/package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./apps/api/Dockerfile
+
+  web:
+    build:
+      target: development
+    environment:
+      NODE_ENV: development
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000/api/v1}
+    # Replace the runtime nginx mapping instead of appending another
+    # binding on the same host port.
+    ports: !override
+      - '${WEB_PORT:-5173}:5173'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:5173/ || exit 1']
+    volumes:
+      - ./apps/web/src:/workspace/apps/web/src
+      - ./apps/web/index.html:/workspace/apps/web/index.html:ro
+      - ./apps/web/vite.config.ts:/workspace/apps/web/vite.config.ts:ro
+      - ./packages/shared/src:/workspace/packages/shared/src
+      - ./packages/shared/dist:/workspace/packages/shared/dist
+    develop:
+      watch:
+        - action: rebuild
+          path: ./apps/web/package.json
+        - action: rebuild
+          path: ./packages/shared/package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./apps/web/Dockerfile

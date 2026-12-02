@@ -1,2 +1,4 @@
-export const API_BASE_URL = 'http://127.0.0.1:3000';
-export const WEB_BASE_URL = 'http://127.0.0.1:5173';
+import { E2E_ENVIRONMENT } from '@config/environment';
+
+export const API_BASE_URL = E2E_ENVIRONMENT.apiBaseUrl;
+export const WEB_BASE_URL = E2E_ENVIRONMENT.webBaseUrl;

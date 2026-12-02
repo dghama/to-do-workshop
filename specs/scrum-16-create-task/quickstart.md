@@ -6,23 +6,33 @@
 - Use the existing environment setup and isolated database documented in `README.md` and `docs/development.md`.
 - Apply migrations explicitly; do not rely on application startup to change the schema.
 
-## Planned validation commands
+## Validation commands
 
 ```sh
 corepack pnpm lint
 corepack pnpm format:check
 corepack pnpm typecheck
-corepack pnpm test:unit
-corepack pnpm test:integration
+corepack pnpm build
+corepack pnpm test
 corepack pnpm test:api
 corepack pnpm test:e2e
+corepack pnpm test:e2e:all
 ```
+
+`test:api` runs the API-only Playwright project; `test:e2e` runs Chromium; `test:e2e:all` runs both. Playwright starts the API and web servers when needed, but the task-creation API scenarios still require a reachable PostgreSQL database.
 
 Run migration and database validation with the repository's isolated test database:
 
 ```sh
 corepack pnpm db:generate
 corepack pnpm db:migrate
+```
+
+For the migration data-preservation check, set `TODO_MIGRATION_TEST_DATABASE_URL` to a disposable
+PostgreSQL database, then run:
+
+```sh
+corepack pnpm test:migration
 ```
 
 ## Observable scenarios
@@ -59,8 +69,14 @@ corepack pnpm db:migrate
    - Complete the journey using keyboard navigation.
    - Verify labels, visible focus, field error associations, status announcements, contrast, and layout behavior.
 
+9. **API documentation**
+   - Open `/api/v1/docs` and confirm the versioned health and task routes render in Swagger UI.
+   - Request `/api/v1/docs/openapi.json` and confirm it is an OpenAPI 3.0.3 document generated from shared schemas.
+   - Verify `API_DOCS_ENABLED=false` disables both paths and that production defaults them off unless explicitly enabled.
+
 ## Contract references
 
+- [Live Swagger UI](http://localhost:3000/api/v1/docs) and [live OpenAPI JSON](http://localhost:3000/api/v1/docs/openapi.json)
 - [Create task API contract](contracts/create-task.openapi.yaml)
 - [Task data model](data-model.md)
 - [SCRUM-16 specification](spec.md)

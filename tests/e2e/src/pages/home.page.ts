@@ -1,16 +1,29 @@
 import { expect, type Page } from '@playwright/test';
+import { UI_COPY } from '@constants/copy';
+import { WEB_ROUTES } from '@constants/routes';
+import { AppShellComponent } from '@components/app-shell.component';
 
 export class HomePage {
-  constructor(private readonly page: Page) {}
+  readonly shell: AppShellComponent;
+
+  constructor(private readonly page: Page) {
+    this.shell = new AppShellComponent(page);
+  }
 
   async open(): Promise<void> {
-    await this.page.goto('/');
+    await this.page.goto(WEB_ROUTES.home);
   }
 
   async expectReady(): Promise<void> {
-    await expect(
-      this.page.getByRole('heading', { name: 'Ready for the next specification' }),
-    ).toBeVisible();
-    await expect(this.page.getByRole('link', { name: 'To-Do Workshop home' })).toBeVisible();
+    await this.shell.expectVisible();
+    await expect(this.page.getByRole('heading', { name: UI_COPY.homeHeading })).toBeVisible();
+    await expect(this.page.getByRole('link', { name: UI_COPY.createTaskLink })).toHaveAttribute(
+      'href',
+      WEB_ROUTES.createTask,
+    );
+  }
+
+  async openCreateTask(): Promise<void> {
+    await this.page.getByRole('link', { name: UI_COPY.createTaskLink }).click();
   }
 }

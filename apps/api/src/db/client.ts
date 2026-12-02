@@ -1,6 +1,6 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client.js';
-import { getApiEnvironment } from '../config/env.js';
+import { PrismaClient } from '@api/generated/prisma/client.js';
+import { getApiEnvironment } from '@config/env.js';
 
 let prisma: PrismaClient | undefined;
 

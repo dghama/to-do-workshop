@@ -1,9 +1,9 @@
 import { config } from 'dotenv';
 import { resolve } from 'node:path';
-import { createApp } from './app.js';
-import { getApiEnvironment } from './config/env.js';
-import { disconnectPrismaClient } from './db/client.js';
-import { createLogger } from './logging/logger.js';
+import { createApp } from '@api/app.js';
+import { getApiEnvironment } from '@config/env.js';
+import { disconnectPrismaClient } from '@db/client.js';
+import { createLogger } from '@logging/logger.js';
 
 config({ path: resolve(process.cwd(), '../../.env') });
 

@@ -1,4 +1,4 @@
-import { getPrismaClient } from '../src/db/client.js';
+import { getPrismaClient } from '@db/client.js';
 
 const prisma = getPrismaClient();
 

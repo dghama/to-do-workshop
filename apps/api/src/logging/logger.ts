@@ -1,5 +1,5 @@
 import pino from 'pino';
-import { getApiEnvironment } from '../config/env.js';
+import { getApiEnvironment } from '@config/env.js';
 
 export function createLogger() {
   return pino({

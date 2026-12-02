@@ -1,18 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
-import { API_BASE_URL, WEB_BASE_URL } from './src/constants/urls.js';
+import { E2E_ENVIRONMENT, E2E_PORTS } from '@config/environment';
+import { API_BASE_URL, WEB_BASE_URL } from '@constants/urls';
 
 export default defineConfig({
   testDir: './specs',
   testMatch: '**/*.spec.ts',
   fullyParallel: true,
-  forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 2 : 0,
+  forbidOnly: E2E_ENVIRONMENT.isCI,
+  retries: E2E_ENVIRONMENT.isCI ? 2 : 0,
   reporter: [
-    process.env.CI ? ['github'] : ['list'],
+    E2E_ENVIRONMENT.isCI ? ['github'] : ['list'],
     ['allure-playwright', { resultsDir: 'allure-results' }],
   ],
   use: {
     trace: 'retain-on-failure',
+    baseURL: WEB_BASE_URL,
   },
   projects: [
     {
@@ -35,19 +37,19 @@ export default defineConfig({
     {
       command: 'corepack pnpm --filter @todo/api start',
       url: `${API_BASE_URL}/api/v1/health`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: E2E_ENVIRONMENT.reuseExistingServers,
       timeout: 120_000,
       env: {
-        API_PORT: '3000',
-        DATABASE_URL: 'postgresql://todo:todo@127.0.0.1:5432/todo_dev?schema=public',
+        API_PORT: E2E_PORTS.api,
+        DATABASE_URL: E2E_ENVIRONMENT.databaseUrl,
         LOG_LEVEL: 'silent',
         WEB_ORIGIN: WEB_BASE_URL,
       },
     },
     {
-      command: 'corepack pnpm --filter @todo/web dev -- --host 127.0.0.1',
+      command: `corepack pnpm --filter @todo/web exec vite --host 127.0.0.1 --port ${E2E_PORTS.web}`,
       url: WEB_BASE_URL,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: E2E_ENVIRONMENT.reuseExistingServers,
       timeout: 120_000,
       env: {
         VITE_API_BASE_URL: `${API_BASE_URL}/api/v1`,

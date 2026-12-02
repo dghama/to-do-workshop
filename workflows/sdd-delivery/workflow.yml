@@ -1,0 +1,211 @@
+schema_version: '1.0'
+workflow:
+  id: sdd-delivery
+  name: SDD delivery
+  version: '1.0.0'
+  description: Feature delivery with review, validation and PR approval gates
+
+inputs:
+  mode:
+    type: string
+    required: true
+    enum: [new, existing]
+  feature:
+    type: string
+    required: true
+  description:
+    type: string
+    required: true
+  persistence:
+    type: string
+    required: true
+    enum: ['yes', 'no']
+  ui:
+    type: string
+    required: true
+    enum: ['yes', 'no']
+  base:
+    type: string
+    required: true
+  pr_title:
+    type: string
+    default: ''
+  pr_body_file:
+    type: string
+    default: ''
+  spec_review:
+    type: string
+    default: ''
+  plan_review:
+    type: string
+    default: ''
+  analysis_review:
+    type: string
+    default: ''
+  validation_review:
+    type: string
+    default: ''
+  pr_approval:
+    type: string
+    default: ''
+
+steps:
+  - id: preflight
+    type: shell
+    strict: true
+    env:
+      SDD_FEATURE: '{{ inputs.feature }}'
+      SDD_MODE: '{{ inputs.mode }}'
+    run: "python scripts\\sdd_delivery.py preflight"
+
+  - id: create-spec-if-new
+    type: if
+    condition: "{{ inputs.mode == 'new' }}"
+    then:
+      - id: specify
+        command: speckit.specify
+        integration: copilot
+        input:
+          args: 'Create exactly {{ inputs.feature }} for this description: {{ inputs.description }}. Use the explicitly selected feature path. Do not commit, push or create a PR.'
+
+  - id: check-spec
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py spec"
+  - id: clarify
+    command: speckit.clarify
+    integration: copilot
+    input:
+      args: 'Review the selected feature. Report any unresolved questions; do not assume answers.'
+
+  - id: review-spec
+    type: gate
+    message: 'Review the selected specification and clarification output. Resolve blocking questions. Approving also authorizes regenerating its existing plan and tasks.'
+    options: [approve, reject]
+    on_reject: retry
+    verdict_input: spec_review
+
+  - id: plan
+    command: speckit.plan
+    integration: copilot
+    input:
+      args: 'Use the selected feature. Preserve still-valid existing plan content and incorporate approved specification decisions.'
+
+  - id: check-plan
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py plan"
+
+  - id: review-plan
+    type: gate
+    message: 'Review the plan, including security, UI and persistence decisions, before generating tasks.'
+    options: [approve, reject]
+    on_reject: retry
+    verdict_input: plan_review
+
+  - id: tasks
+    command: speckit.tasks
+    integration: copilot
+    input:
+      args: 'Use the selected feature. Preserve still-valid existing tasks and include actionable verification and blockers.'
+
+  - id: check-tasks
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py tasks"
+
+  - id: checklist
+    command: speckit.checklist
+    integration: copilot
+    input:
+      args: "Review the quality of the selected feature's requirements, without inventing scope."
+
+  - id: analyze
+    command: speckit.analyze
+    integration: copilot
+
+  - id: review-analysis
+    type: gate
+    message: 'Review tasks, checklists and the analysis report. Resolve critical findings and blocking decisions before implementation; do not approve based only on the command exit code.'
+    options: [approve, reject]
+    on_reject: retry
+    verdict_input: analysis_review
+
+  - id: implement
+    command: speckit.implement
+    integration: copilot
+    input:
+      args: 'Implement approved tasks. Persistence impact: {{ inputs.persistence }}; UI impact: {{ inputs.ui }}. When persistence is affected, add a root test:persistence script that runs real database-backed feature tests against DATABASE_URL. Do not commit, push, create a PR, or run optional Git commit hooks.'
+
+  - id: check-completion
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py completion"
+
+  - id: lint
+    type: shell
+    strict: true
+    run: 'corepack pnpm lint'
+    timeout: 900
+  - id: format
+    type: shell
+    strict: true
+    run: 'corepack pnpm format:check'
+    timeout: 900
+  - id: typecheck
+    type: shell
+    strict: true
+    run: 'corepack pnpm typecheck'
+    timeout: 900
+  - id: unit-tests
+    type: shell
+    strict: true
+    run: 'corepack pnpm test:unit'
+    timeout: 900
+  - id: integration-tests
+    type: shell
+    strict: true
+    run: 'corepack pnpm test:integration'
+    timeout: 900
+  - id: persistence-if-relevant
+    type: if
+    condition: "{{ inputs.persistence == 'yes' }}"
+    then:
+      - id: persistence-tests
+        type: shell
+        strict: true
+        run: "python scripts\\sdd_delivery.py persistence"
+        timeout: 1200
+  - id: ui-if-relevant
+    type: if
+    condition: "{{ inputs.ui == 'yes' }}"
+    then:
+      - id: ui-tests
+        type: shell
+        strict: true
+        run: 'corepack pnpm test:e2e:all'
+        timeout: 1200
+
+  - id: review-validation
+    type: gate
+    message: 'Review implementation, task completion, test results and any required manual accessibility checks. Confirm the selected UI and persistence scope is correct.'
+    options: [approve, reject]
+    on_reject: retry
+    verdict_input: validation_review
+
+  - id: approve-pr
+    type: gate
+    message: 'Review the diff, commit and push it yourself, and prepare the PR title and template-based body. Approve only when ready to create a PR against the selected base.'
+    options: [approve, reject]
+    on_reject: retry
+    verdict_input: pr_approval
+
+  - id: create-pr
+    type: shell
+    strict: true
+    env:
+      SDD_PR_BASE: '{{ inputs.base }}'
+      SDD_PR_TITLE: '{{ inputs.pr_title }}'
+      SDD_PR_BODY_FILE: '{{ inputs.pr_body_file }}'
+    run: "python scripts\\sdd_delivery.py pr"
+    timeout: 120

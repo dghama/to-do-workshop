@@ -10,5 +10,6 @@ allure-results/
 allure-report/
 apps/api/src/generated/
 apps/api/prisma/generated/
+.specify/workflows/runs/
 .DS_Store
 Thumbs.db

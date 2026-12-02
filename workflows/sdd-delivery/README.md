@@ -23,14 +23,23 @@ permissions again in each shell used to resume it.
 
 ## Prerequisites and safety
 
-- Start in a dedicated feature worktree, at its repository root, with Python
-  and PyYAML, Specify CLI 1.4.0, Copilot CLI, Node/corepack, pnpm and Git.
-  Install missing project dependencies using the repository's setup guidance.
+- Start in your current repository checkout, at its root, with Python and
+  PyYAML, Specify CLI 1.4.0, Copilot CLI, Node/corepack, pnpm and Git. The
+  workflow must not clone or initialize a repository, create another worktree,
+  or start another Copilot project session. Install missing project dependencies
+  using the repository's setup guidance.
 - For a new feature choose the Jira-style `specs/<key>-<short-name>` path and
   use a description consistent with that Jira key and short name. The existing
-  Specify Git hook creates its branch; verify the hook and current branch
-  before starting. For an existing feature, check out its feature branch and
-  select its existing directory. Do not run competing workflows in one worktree.
+  Specify Git hook creates and switches to its branch in the same checkout.
+  Preflight requires a clean checkout for new features so uncommitted work is
+  not carried across a branch change; preserve it before starting. For an
+  existing feature, use its feature branch in that checkout and select its
+  existing directory. Do not run competing workflows in the same checkout.
+- In the Copilot app, choose the existing-checkout/branch workspace option when
+  starting a session if you want to use that checkout. The app can create
+  worktrees before this workflow runs; workflow instructions cannot change an
+  already-created session's workspace. Switching branches in a shared checkout
+  also affects other sessions using it.
 - The wrapper disables Spec Kit's automatic Copilot `--yolo` flag. Headless
   Copilot denies operations without explicitly configured permissions; use
   `SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS` to configure the minimum appropriate
@@ -43,7 +52,7 @@ permissions again in each shell used to resume it.
 - Specify, Clarify, Plan, Tasks and Implement may change files. Plan and Tasks
   may overwrite existing artifacts after the specification review gate. Optional
   commit hooks should not be approved; commit and push are manual. Inspect the
-  worktree and all changes before committing.
+  checkout and all changes before committing.
 - Do not approve the analysis gate with critical findings, unanswered product
   or security decisions, or an incomplete checklist without explicitly
   resolving the decision. Agent output is not machine-verified for severity.
@@ -122,7 +131,7 @@ file. At the PR gate, supply the title and body path with approval:
 )
 ```
 
-The workflow requires a clean worktree, an already-pushed matching branch,
+The workflow requires a clean checkout, an already-pushed matching branch,
 and an existing remote base. It uses authenticated `gh`, creates no fork or
 push, and returns an existing matching open PR instead of creating a duplicate.
 PR creation requires GitHub access. Review actual CI results after creation.

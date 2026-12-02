@@ -66,7 +66,7 @@ steps:
         command: speckit.specify
         integration: copilot
         input:
-          args: 'Create exactly {{ inputs.feature }} for this description: {{ inputs.description }}. Use the explicitly selected feature path. Do not commit, push or create a PR.'
+          args: 'Create exactly {{ inputs.feature }} for this description: {{ inputs.description }}. Use the explicitly selected feature path and current repository checkout. The Git hook may create a feature branch in this checkout; do not clone, initialize a repository, create a worktree, or start a separate Copilot project session. Do not commit, push or create a PR.'
 
   - id: check-spec
     type: shell

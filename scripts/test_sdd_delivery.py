@@ -29,13 +29,33 @@ class DeliveryChecks(unittest.TestCase):
             "SPECIFY_FEATURE_DIRECTORY": "specs/scrum-1-example",
             "SDD_MODE": "existing",
         }
-        with patch.dict(os.environ, env), patch("pathlib.Path.cwd", return_value=self.root):
+        git = SimpleNamespace(stdout=str(self.root))
+        with patch.dict(os.environ, env), patch("pathlib.Path.cwd", return_value=self.root), \
+                patch.object(sdd_delivery, "run", return_value=git):
             sdd_delivery.preflight()
             os.environ["SDD_MODE"] = "new"
             with self.assertRaisesRegex(ValueError, "already exists"):
                 sdd_delivery.preflight()
             os.environ["SDD_FEATURE"] = "specs/../outside"
             with self.assertRaisesRegex(ValueError, "Feature must"):
+                sdd_delivery.preflight()
+
+    def test_preflight_rejects_another_checkout_and_dirty_new_feature(self):
+        env = {
+            "SDD_FEATURE": "specs/scrum-2-new",
+            "SPECIFY_FEATURE_DIRECTORY": "specs/scrum-2-new",
+            "SDD_MODE": "new",
+        }
+        with patch.dict(os.environ, env), patch("pathlib.Path.cwd", return_value=self.root):
+            with patch.object(sdd_delivery, "run", return_value=SimpleNamespace(stdout=str(self.root.parent))):
+                with self.assertRaisesRegex(ValueError, "current repository checkout"):
+                    sdd_delivery.preflight()
+            results = [SimpleNamespace(stdout=str(self.root)), SimpleNamespace(stdout=" M important.txt\n")]
+            with patch.object(sdd_delivery, "run", side_effect=results):
+                with self.assertRaisesRegex(ValueError, "clean checkout"):
+                    sdd_delivery.preflight()
+            results = [SimpleNamespace(stdout=str(self.root)), SimpleNamespace(stdout="")]
+            with patch.object(sdd_delivery, "run", side_effect=results):
                 sdd_delivery.preflight()
 
     def test_completion_fails_for_unchecked_or_missing_tasks(self):

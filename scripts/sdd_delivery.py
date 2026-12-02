@@ -38,6 +38,9 @@ def run(*args, capture=False, env=None, timeout=120):
 def preflight():
     if Path.cwd().resolve() != ROOT:
         raise ValueError("Run the workflow from the repository root.")
+    git_root = run("git", "rev-parse", "--show-toplevel", capture=True).stdout.strip()
+    if not git_root or Path(git_root).resolve() != ROOT.resolve():
+        raise ValueError("The workflow must run in the current repository checkout root.")
     if not (ROOT / ".specify" / "memory" / "constitution.md").is_file():
         raise ValueError("A project constitution is required before starting delivery.")
     feature = os.environ.get("SDD_FEATURE", "").replace("\\", "/")
@@ -52,6 +55,8 @@ def preflight():
     mode = os.environ.get("SDD_MODE")
     if mode == "new" and directory.exists():
         raise ValueError("New feature directory already exists; choose existing mode.")
+    if mode == "new" and run("git", "status", "--porcelain", capture=True).stdout.strip():
+        raise ValueError("New features require a clean checkout before creating a branch. Preserve your changes first.")
     if mode == "existing" and not (directory / "spec.md").is_file():
         raise ValueError("Existing feature must contain spec.md.")
     if mode not in {"new", "existing"}:

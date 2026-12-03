@@ -6,7 +6,7 @@ param(
     [string]$Feature,
     [string]$RunId,
     [string[]]$WorkflowInput = @(),
-    [ValidateSet('approve', 'reject')]
+    [ValidateSet('approve', 'reject', 'commit', 'skip')]
     [string]$Verdict
 )
 
@@ -22,8 +22,12 @@ $gates = @{
     'review-analysis' = 'analysis_review'
     'review-validation' = 'validation_review'
     'approve-pr' = 'pr_approval'
+    'approve-jira-subtasks' = 'jira_approval'
 }
-$startKeys = @('mode', 'description', 'persistence', 'ui', 'base', 'pr_title', 'pr_body_file')
+foreach ($stage in @('specify', 'clarify', 'plan', 'tasks', 'checklist', 'analyze', 'implementation', 'validation')) {
+    $gates["commit_$stage"] = "commit_$stage"
+}
+$startKeys = @('mode', 'description', 'persistence', 'ui', 'base', 'pr_title', 'pr_body_file', 'jira_subtasks', 'jira_site', 'jira_parent')
 $resumeKeys = @('pr_title', 'pr_body_file')
 $argsList = @('workflow')
 
@@ -32,6 +36,8 @@ if ($Action -eq 'start') {
         throw 'Start requires -Feature and does not accept -RunId or -Verdict.'
     }
     $argsList += @('run', '.\workflows\sdd-delivery\workflow.yml', '-i', "feature=$($Feature -replace '\\', '/')")
+    $checkpointDir = ".specify/workflows/runs/delivery-$([guid]::NewGuid().ToString('N'))"
+    $argsList += @('-i', "checkpoint_dir=$checkpointDir")
     $allowedKeys = $startKeys
 } else {
     if ($Feature -or -not $RunId -or $RunId -notmatch '^[A-Za-z0-9_-]+$') {
@@ -47,11 +53,21 @@ if ($Action -eq 'start') {
     $stored = Get-Content -LiteralPath $inputsPath -Raw | ConvertFrom-Json
     $Feature = $stored.inputs.feature
     if (-not $Feature) { throw 'The run has no stored feature.' }
+    $checkpointDir = $stored.inputs.checkpoint_dir
+    if ($checkpointDir -notmatch '^\.specify/workflows/runs/delivery-[a-f0-9]{32}$') {
+        throw 'This run predates commit/Jira checkpoints. Start a new existing-feature run with the updated workflow.'
+    }
     $argsList += @('resume', $RunId)
     $allowedKeys = $resumeKeys
+    if ($WorkflowInput.Count -and (-not $status.gate -or $status.gate.step_id -ne 'approve-pr')) {
+        throw 'PR title/body overrides can only be supplied at the PR approval gate.'
+    }
     if ($Verdict) {
         if ($status.status -ne 'paused' -or -not $status.gate -or -not $gates.ContainsKey($status.gate.step_id)) {
-            throw 'A verdict can only be supplied for the active review gate.'
+            throw 'A verdict can only be supplied for the active approval/checkpoint gate.'
+        }
+        if ($Verdict -notin $status.gate.options) {
+            throw "The active gate accepts: $($status.gate.options -join ', ')."
         }
         $argsList += @('-i', "$($gates[$status.gate.step_id])=$Verdict")
     }
@@ -81,7 +97,8 @@ $envNames = @(
     'SPECIFY_FEATURE_DIRECTORY',
     'SPECKIT_COPILOT_ALLOW_ALL_TOOLS',
     'SPECKIT_PYTHON_EXECUTABLE',
-    'SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS'
+    'SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS',
+    'SDD_CHECKPOINT_DIR'
 )
 $previous = @{}
 foreach ($name in $envNames) {
@@ -92,6 +109,7 @@ try {
     $env:SPECKIT_COPILOT_ALLOW_ALL_TOOLS = '0'
     $env:SPECKIT_PYTHON_EXECUTABLE = $python.Source
     $env:SPECKIT_INTEGRATION_COPILOT_EXTRA_ARGS = $agentArgs
+    $env:SDD_CHECKPOINT_DIR = $checkpointDir
     & specify @argsList
     $exitCode = $LASTEXITCODE
 } finally {

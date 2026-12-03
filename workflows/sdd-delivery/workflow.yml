@@ -2,8 +2,8 @@ schema_version: '1.0'
 workflow:
   id: sdd-delivery
   name: SDD delivery
-  version: '1.0.0'
-  description: Feature delivery with review, validation and PR approval gates
+  version: '1.1.0'
+  description: Feature delivery with reviewed commits, Jira phase subtasks, validation and PR proposals
 
 inputs:
   mode:
@@ -33,6 +33,46 @@ inputs:
   pr_body_file:
     type: string
     default: ''
+  checkpoint_dir:
+    type: string
+    required: true
+  jira_subtasks:
+    type: string
+    default: 'no'
+    enum: ['yes', 'no']
+  jira_site:
+    type: string
+    default: ''
+  jira_parent:
+    type: string
+    default: ''
+  jira_approval:
+    type: string
+    default: ''
+  commit_specify:
+    type: string
+    default: ''
+  commit_clarify:
+    type: string
+    default: ''
+  commit_plan:
+    type: string
+    default: ''
+  commit_tasks:
+    type: string
+    default: ''
+  commit_checklist:
+    type: string
+    default: ''
+  commit_analyze:
+    type: string
+    default: ''
+  commit_implementation:
+    type: string
+    default: ''
+  commit_validation:
+    type: string
+    default: ''
   spec_review:
     type: string
     default: ''
@@ -56,6 +96,9 @@ steps:
     env:
       SDD_FEATURE: '{{ inputs.feature }}'
       SDD_MODE: '{{ inputs.mode }}'
+      SDD_JIRA_ENABLED: '{{ inputs.jira_subtasks }}'
+      SDD_JIRA_SITE: '{{ inputs.jira_site }}'
+      SDD_JIRA_PARENT: '{{ inputs.jira_parent }}'
     run: "python scripts\\sdd_delivery.py preflight"
 
   - id: create-spec-if-new
@@ -67,6 +110,23 @@ steps:
         integration: copilot
         input:
           args: 'Create exactly {{ inputs.feature }} for this description: {{ inputs.description }}. Use the explicitly selected feature path and current repository checkout. The Git hook may create a feature branch in this checkout; do not clone, initialize a repository, create a worktree, or start a separate Copilot project session. Do not commit, push or create a PR.'
+      - id: propose-specify-commit
+        type: shell
+        strict: true
+        run: "python scripts\\sdd_delivery.py propose-commit specify"
+      - id: commit_specify
+        type: gate
+        message: 'Review the specification diff and suggested commit. Commit only the listed paths, or skip and keep the changes.'
+        show_file: '{{ inputs.checkpoint_dir }}/specify.txt'
+        options: [commit, skip, reject]
+        on_reject: retry
+        verdict_input: commit_specify
+      - id: save-specify-commit
+        type: shell
+        strict: true
+        env:
+          SDD_COMMIT_CHOICE: '{{ steps.commit_specify.output.choice }}'
+        run: "python scripts\\sdd_delivery.py commit specify"
 
   - id: check-spec
     type: shell
@@ -77,6 +137,23 @@ steps:
     integration: copilot
     input:
       args: 'Review the selected feature. Report any unresolved questions; do not assume answers.'
+  - id: propose-clarify-commit
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py propose-commit clarify"
+  - id: commit_clarify
+    type: gate
+    message: 'Review the clarification diff and suggested commit. Choose skip when there are no changes. Committing does not approve unresolved requirements.'
+    show_file: '{{ inputs.checkpoint_dir }}/clarify.txt'
+    options: [commit, skip, reject]
+    on_reject: retry
+    verdict_input: commit_clarify
+  - id: save-clarify-commit
+    type: shell
+    strict: true
+    env:
+      SDD_COMMIT_CHOICE: '{{ steps.commit_clarify.output.choice }}'
+    run: "python scripts\\sdd_delivery.py commit clarify"
 
   - id: review-spec
     type: gate
@@ -95,6 +172,23 @@ steps:
     type: shell
     strict: true
     run: "python scripts\\sdd_delivery.py plan"
+  - id: propose-plan-commit
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py propose-commit plan"
+  - id: commit_plan
+    type: gate
+    message: 'Review the design artifact diff and suggested commit, or skip. This is separate from approving the plan.'
+    show_file: '{{ inputs.checkpoint_dir }}/plan.txt'
+    options: [commit, skip, reject]
+    on_reject: retry
+    verdict_input: commit_plan
+  - id: save-plan-commit
+    type: shell
+    strict: true
+    env:
+      SDD_COMMIT_CHOICE: '{{ steps.commit_plan.output.choice }}'
+    run: "python scripts\\sdd_delivery.py commit plan"
 
   - id: review-plan
     type: gate
@@ -113,16 +207,106 @@ steps:
     type: shell
     strict: true
     run: "python scripts\\sdd_delivery.py tasks"
+  - id: propose-tasks-commit
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py propose-commit tasks"
+  - id: commit_tasks
+    type: gate
+    message: 'Review generated phases, dependencies and verification tasks; commit the listed changes or skip.'
+    show_file: '{{ inputs.checkpoint_dir }}/tasks.txt'
+    options: [commit, skip, reject]
+    on_reject: retry
+    verdict_input: commit_tasks
+  - id: save-tasks-commit
+    type: shell
+    strict: true
+    env:
+      SDD_COMMIT_CHOICE: '{{ steps.commit_tasks.output.choice }}'
+    run: "python scripts\\sdd_delivery.py commit tasks"
+
+  - id: jira-subtasks-if-enabled
+    type: if
+    condition: "{{ inputs.jira_subtasks == 'yes' }}"
+    then:
+      - id: build-jira-preview
+        type: shell
+        strict: true
+        env:
+          SDD_JIRA_SITE: '{{ inputs.jira_site }}'
+          SDD_JIRA_PARENT: '{{ inputs.jira_parent }}'
+        run: "python scripts\\sdd_jira_subtasks.py preview"
+      - id: review-jira-preview
+        type: prompt
+        integration: copilot
+        prompt: 'Invoke the repository skill sdd-jira-phase-subtasks in preview mode only. Read {{ inputs.checkpoint_dir }}/jira-preview.json. Verify the parent, project subtask type, required fields and all existing children. Write jira-review.json and jira-review.txt in that checkpoint directory. Do not write to Jira. Stop with a blocked receipt if access or decisions are missing.'
+      - id: check-jira-ready
+        type: shell
+        strict: true
+        run: "python scripts\\sdd_jira_subtasks.py ready"
+      - id: approve-jira-subtasks
+        type: gate
+        message: 'Create the reviewed phase subtasks under the verified Jira parent, reuse matching children without edits, or skip publishing? Approval does not authorize unrelated Jira changes.'
+        show_file: '{{ inputs.checkpoint_dir }}/jira-review.txt'
+        options: [approve, skip, reject]
+        on_reject: retry
+        verdict_input: jira_approval
+      - id: publish-jira-if-approved
+        type: if
+        condition: "{{ steps.approve-jira-subtasks.output.choice == 'approve' }}"
+        then:
+          - id: publish-jira-subtasks
+            type: prompt
+            integration: copilot
+            prompt: 'The active workflow Jira gate explicitly approved {{ inputs.checkpoint_dir }}/jira-preview.json. Invoke sdd-jira-phase-subtasks in publish mode. Verify source freshness and reconcile all children before any create. Persist each verified mapping in jira-result.json; never blindly retry an uncertain write. Do not edit existing children, commit, push or create a PR.'
+          - id: check-jira-completion
+            type: shell
+            strict: true
+            run: "python scripts\\sdd_jira_subtasks.py completion"
 
   - id: checklist
     command: speckit.checklist
     integration: copilot
     input:
       args: "Review the quality of the selected feature's requirements, without inventing scope."
+  - id: propose-checklist-commit
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py propose-commit checklist"
+  - id: commit_checklist
+    type: gate
+    message: 'Review the requirements checklist diff and suggested commit, or skip.'
+    show_file: '{{ inputs.checkpoint_dir }}/checklist.txt'
+    options: [commit, skip, reject]
+    on_reject: retry
+    verdict_input: commit_checklist
+  - id: save-checklist-commit
+    type: shell
+    strict: true
+    env:
+      SDD_COMMIT_CHOICE: '{{ steps.commit_checklist.output.choice }}'
+    run: "python scripts\\sdd_delivery.py commit checklist"
 
   - id: analyze
     command: speckit.analyze
     integration: copilot
+  - id: propose-analyze-commit
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py propose-commit analyze"
+  - id: commit_analyze
+    type: gate
+    message: 'Review any analysis artifact diff and suggested commit. A read-only analysis may have no changes; choose skip. A commit is not analysis approval.'
+    show_file: '{{ inputs.checkpoint_dir }}/analyze.txt'
+    options: [commit, skip, reject]
+    on_reject: retry
+    verdict_input: commit_analyze
+  - id: save-analyze-commit
+    type: shell
+    strict: true
+    env:
+      SDD_COMMIT_CHOICE: '{{ steps.commit_analyze.output.choice }}'
+    run: "python scripts\\sdd_delivery.py commit analyze"
 
   - id: review-analysis
     type: gate
@@ -141,6 +325,23 @@ steps:
     type: shell
     strict: true
     run: "python scripts\\sdd_delivery.py completion"
+  - id: propose-implementation-commit
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py propose-commit implementation"
+  - id: commit_implementation
+    type: gate
+    message: 'Review the implementation diff and completed tasks; commit the listed changes or skip. Full validation still follows; this checkpoint does not claim tests passed.'
+    show_file: '{{ inputs.checkpoint_dir }}/implementation.txt'
+    options: [commit, skip, reject]
+    on_reject: retry
+    verdict_input: commit_implementation
+  - id: save-implementation-commit
+    type: shell
+    strict: true
+    env:
+      SDD_COMMIT_CHOICE: '{{ steps.commit_implementation.output.choice }}'
+    run: "python scripts\\sdd_delivery.py commit implementation"
 
   - id: lint
     type: shell
@@ -192,20 +393,53 @@ steps:
     options: [approve, reject]
     on_reject: retry
     verdict_input: validation_review
-
-  - id: approve-pr
+  - id: propose-validation-commit
+    type: shell
+    strict: true
+    run: "python scripts\\sdd_delivery.py propose-commit validation"
+  - id: commit_validation
     type: gate
-    message: 'Review the diff, commit and push it yourself, and prepare the PR title and template-based body. Approve only when ready to create a PR against the selected base.'
-    options: [approve, reject]
+    message: 'After reviewing actual validation evidence, commit any remaining scoped changes or skip. No empty validation commit is created.'
+    show_file: '{{ inputs.checkpoint_dir }}/validation.txt'
+    options: [commit, skip, reject]
     on_reject: retry
-    verdict_input: pr_approval
+    verdict_input: commit_validation
+  - id: save-validation-commit
+    type: shell
+    strict: true
+    env:
+      SDD_COMMIT_CHOICE: '{{ steps.commit_validation.output.choice }}'
+    run: "python scripts\\sdd_delivery.py commit validation"
 
-  - id: create-pr
+  - id: propose-pr
+    type: prompt
+    integration: copilot
+    prompt: 'Propose a PR for the selected feature against {{ inputs.base }} after inspecting the actual branch diff, specification, Jira phase mappings if present, and validation evidence in .specify/workflows/runs/{{ context.run_id }}/state.json. Read .github/pull_request_template.md and any .github/PULL_REQUEST_TEMPLATE directory. Write pr-proposal.json with title and base fields, a template-based pr-body.md and concise pr-review.txt to {{ inputs.checkpoint_dir }}. Preserve template structure and include exact validation commands with outcomes; report manual or CI checks not run. Do not claim success without evidence. Do not commit, push or create a PR. Explain any remaining commits and the manual push needed.'
+  - id: check-pr-proposal
     type: shell
     strict: true
     env:
       SDD_PR_BASE: '{{ inputs.base }}'
-      SDD_PR_TITLE: '{{ inputs.pr_title }}'
-      SDD_PR_BODY_FILE: '{{ inputs.pr_body_file }}'
-    run: "python scripts\\sdd_delivery.py pr"
-    timeout: 120
+    run: "python scripts\\sdd_delivery.py pr-proposal"
+
+  - id: approve-pr
+    type: gate
+    message: 'Create a PR using the reviewed proposal, or skip PR creation? Commit remaining changes and manually push the feature branch first. Approval creates a PR but never merges it.'
+    show_file: '{{ inputs.checkpoint_dir }}/pr-review.txt'
+    options: [approve, skip, reject]
+    on_reject: retry
+    verdict_input: pr_approval
+
+  - id: create-pr-if-approved
+    type: if
+    condition: "{{ steps.approve-pr.output.choice == 'approve' }}"
+    then:
+      - id: create-pr
+        type: shell
+        strict: true
+        env:
+          SDD_PR_BASE: '{{ inputs.base }}'
+          SDD_PR_TITLE: '{{ inputs.pr_title }}'
+          SDD_PR_BODY_FILE: '{{ inputs.pr_body_file }}'
+        run: "python scripts\\sdd_delivery.py pr"
+        timeout: 120

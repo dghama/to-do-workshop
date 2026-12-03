@@ -139,6 +139,23 @@ Atlassian access and minimal user-configured MCP permissions are required in
 the Copilot CLI used by Specify; an app-only connection is not proof that this
 CLI can access Jira. The local manifest can be generated without Jira access.
 
+### Move implemented subtasks to In Review
+
+When Jira phase publishing was approved, the workflow offers a separate status
+preview after implementation, required validation, the validation review and
+the final commit checkpoint. Every phase task must be checked. Only checkbox
+completion changes are allowed since the creation preview; changed scope or
+incomplete mappings block status updates.
+
+The skill verifies mapped children and discovers each issue's available
+transitions to **In Review**. At `approve-jira-review-status`, choose `approve`,
+`skip` or `reject`. Creation approval never grants status-change approval.
+Already-In-Review issues are verified no-ops; terminal issues, missing direct
+transitions, ambiguous targets and required-field decisions stop the operation.
+It never updates the parent ticket, forces an intermediate transition, or
+marks work Done. Partial receipts allow retry by reading live status first.
+Your Jira workflow must actually provide the In Review destination.
+
 ## Review and resume
 
 Save the run ID printed by Specify. Check progress with

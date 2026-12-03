@@ -2,7 +2,7 @@ schema_version: '1.0'
 workflow:
   id: sdd-delivery
   name: SDD delivery
-  version: '1.1.0'
+  version: '1.2.0'
   description: Feature delivery with reviewed commits, Jira phase subtasks, validation and PR proposals
 
 inputs:
@@ -47,6 +47,9 @@ inputs:
     type: string
     default: ''
   jira_approval:
+    type: string
+    default: ''
+  jira_status_approval:
     type: string
     default: ''
   commit_specify:
@@ -410,6 +413,42 @@ steps:
     env:
       SDD_COMMIT_CHOICE: '{{ steps.commit_validation.output.choice }}'
     run: "python scripts\\sdd_delivery.py commit validation"
+
+  - id: jira-review-status-if-published
+    type: if
+    condition: "{{ inputs.jira_subtasks == 'yes' and steps.approve-jira-subtasks.output.choice == 'approve' }}"
+    then:
+      - id: build-jira-status-preview
+        type: shell
+        strict: true
+        run: "python scripts\\sdd_jira_subtasks.py status-preview"
+      - id: review-jira-status-transitions
+        type: prompt
+        integration: copilot
+        prompt: 'Invoke sdd-jira-phase-subtasks in status-preview mode for {{ inputs.checkpoint_dir }}/jira-status-preview.json. Implementation and validation review have completed. Verify all mapped children and discover their current available transitions whose destination is In Review. Write jira-status-review.json and jira-status-review.txt. Do not transition any issue; block on unavailable or ambiguous transitions, required fields or terminal statuses.'
+      - id: check-jira-status-ready
+        type: shell
+        strict: true
+        run: "python scripts\\sdd_jira_subtasks.py status-ready"
+      - id: approve-jira-review-status
+        type: gate
+        message: 'Move the implemented and checked phase subtasks to In Review using the reviewed transitions, or skip? Already-In-Review children are no-ops. This does not change the parent ticket.'
+        show_file: '{{ inputs.checkpoint_dir }}/jira-status-review.txt'
+        options: [approve, skip, reject]
+        on_reject: retry
+        verdict_input: jira_status_approval
+      - id: transition-jira-if-approved
+        type: if
+        condition: "{{ steps.approve-jira-review-status.output.choice == 'approve' }}"
+        then:
+          - id: transition-jira-subtasks
+            type: prompt
+            integration: copilot
+            prompt: 'The active workflow status gate approved {{ inputs.checkpoint_dir }}/jira-status-preview.json. Invoke sdd-jira-phase-subtasks in status-publish mode. Recheck source freshness, mapped parent/markers and available transitions. Move only reviewed mapped children to In Review; never change the parent or regress terminal statuses. Reconcile uncertain writes and persist verified results to jira-status-result.json after each child.'
+          - id: check-jira-status-completion
+            type: shell
+            strict: true
+            run: "python scripts\\sdd_jira_subtasks.py status-completion"
 
   - id: propose-pr
     type: prompt

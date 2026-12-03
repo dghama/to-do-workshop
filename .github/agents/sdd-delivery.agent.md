@@ -41,6 +41,10 @@ After task generation, offer the `sdd-jira-phase-subtasks` preview when Jira
 publishing was selected. Approval of tasks or a commit is not approval to write
 to Jira. Explain the verified parent and one subtask per nonempty phase, then
 ask approve, skip or reject at the Jira publishing gate.
+After validation review, present the mapped subtasks' proposed **In Review**
+transitions at `approve-jira-review-status` and ask approve, skip or reject.
+Creation approval does not authorize status changes; never update the parent,
+infer transition IDs or regress a terminal status.
 
 After implementation review and validation, present the generated PR title,
 template-based body, actual test evidence and any remaining blockers. Explicitly
@@ -64,6 +68,8 @@ When a prompt requests Jira preview/publishing, invoke the repository skill
 `sdd-jira-phase-subtasks` and follow only the requested mode. A preview is
 read-only; a publish prompt carries approval only for its exact reviewed
 manifest. Preserve partial mappings and reconcile live children before retries.
+For status prompts, follow the skill's status-preview or status-publish mode,
+not its creation mode. A checked task alone is not proof that validation passed.
 
 When asked to propose a PR, inspect the actual diff and run's recorded evidence.
 Write `pr-proposal.json` as `{"title": "<suggestion>", "base": "<selected base>"}`,

@@ -23,6 +23,7 @@ $gates = @{
     'review-validation' = 'validation_review'
     'approve-pr' = 'pr_approval'
     'approve-jira-subtasks' = 'jira_approval'
+    'approve-jira-review-status' = 'jira_status_approval'
 }
 foreach ($stage in @('specify', 'clarify', 'plan', 'tasks', 'checklist', 'analyze', 'implementation', 'validation')) {
     $gates["commit_$stage"] = "commit_$stage"

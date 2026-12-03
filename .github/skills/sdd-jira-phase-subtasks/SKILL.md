@@ -1,6 +1,6 @@
 ---
 name: sdd-jira-phase-subtasks
-description: Preview and publish one Jira subtask per tasks.md phase under the feature's related Jira issue, with explicit approval and duplicate-safe reconciliation.
+description: Preview and publish Jira phase subtasks, then move validated mapped subtasks to In Review with explicit approval and retry-safe reconciliation.
 ---
 
 # Jira phase subtasks
@@ -99,6 +99,90 @@ Approval of tasks, a commit, or a different Jira preview is not publishing appro
    links, reused mappings and any blockers. Do not claim completion for a
    partially published set. Do not run concurrent publishers for the same parent:
    Jira markers support reconciliation, not an atomic uniqueness constraint.
+
+## Status-preview mode: implemented and checked subtasks
+
+The delivery workflow invokes this mode only after all implementation tasks,
+required validation commands and the user's validation review have completed.
+Standalone use also requires actual validation evidence and explicit human
+review; checked task boxes alone never prove tests passed.
+
+1. Run `python scripts\sdd_jira_subtasks.py status-preview` if no current status
+   preview exists. It validates the published mappings and completed phase tasks.
+   It permits only checkbox completion changes since creation; changed task scope
+   requires separate subtask reconciliation. Read `jira-status-preview.json`.
+2. Run the `status-ready` check only after generating the review below. Read every
+   mapped child from the exact site. Verify its parent and phase label/description
+   marker against the published mapping. Never enumerate unrelated tickets or
+   update the parent. Read current status and resolution; already **In Review**
+   is a no-op. Stop on terminal/resolved/cancelled issues rather than reopening
+   or moving them backwards.
+3. Discover the schema for `listJiraIssueTransitions` through Atlassian discovery
+   and its read runner. Get the currently available transitions for each child,
+   including required transition fields. Match the destination status name
+   **In Review** (case-insensitive), not the transition's display name. Record
+   the returned destination status ID and transition ID. Never hard-code IDs,
+   guess a similarly named status, edit the status field directly, or take
+   intermediate workflow transitions to reach the target without approval.
+   An unavailable/ambiguous transition or missing required field is a blocker.
+4. Save `jira-status-review.txt` with each key, current status, destination,
+   transition and no-op/blocker, and `jira-status-review.json`:
+
+   ```json
+   {
+     "status": "ready",
+     "preview_sha256": "<SHA-256 of exact jira-status-preview.json bytes>",
+     "issues": [{
+       "marker": "<verified phase marker>",
+       "key": "<verified child key>",
+       "current_status_id": "<current status ID>",
+       "target_status": "In Review",
+       "target_status_id": "<discovered destination ID>",
+       "transition_id": "<discovered transition ID, or null for no-op>",
+       "already_in_review": false
+     }]
+   }
+   ```
+
+   Write `status: blocked` and the reason on failure. Run
+   `python scripts\sdd_jira_subtasks.py status-ready`, then stop for the separate
+   `approve-jira-review-status` gate. Preview mode performs no Jira writes.
+
+## Status-publish mode: reviewed transitions only
+
+Approval applies only to the exact status preview, not to creation, the parent
+ticket, other statuses, required-field edits or new subtasks.
+
+1. Re-run `status-ready` and re-read each child before any write. Verify parent,
+   marker and status again. If already at the reviewed destination, record a
+   verified no-op. If its current status changed otherwise, stop for fresh review.
+2. Re-read available transitions and verify the approved ID still targets the
+   approved **In Review** status ID. Use `transitionJiraIssue` with the exact
+   child key, site and discovered `transitionId`. Do not pass sprint, backlog,
+   parent, comments, fields or unrelated updates. Required-field decisions need
+   separate approval; do not silently supply them.
+3. Verify the actual destination returned by the transition tool (or read the
+   issue if the response is uncertain). Persist each verified child immediately
+   in `jira-status-result.json`:
+
+   ```json
+   {
+     "preview_sha256": "<approved status-preview hash>",
+     "issues": [{
+       "marker": "<phase marker>",
+       "key": "<child key>",
+       "status": "In Review",
+       "status_id": "<verified destination status ID>"
+     }]
+   }
+   ```
+
+   Preserve partial results after failure. On retry or timeout, read live status
+   first: an already completed transition is a no-op, not a second transition.
+   Do not roll back successful changes or continue on uncertain results.
+4. Run `python scripts\sdd_jira_subtasks.py status-completion`; report verified
+   transitions/no-ops and remaining blockers. Never claim all subtasks are
+   In Review when the result is partial. This does not mark them Done.
 
 If Atlassian authentication fails, preserve the server name and error and ask
 the user to sign in using the app's MCP Sign in action. Never request tokens

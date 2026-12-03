@@ -283,6 +283,64 @@ class DeliveryChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed after"):
                 sdd_jira_subtasks.validate("ready")
 
+    def test_jira_review_status_requires_completed_unchanged_tasks_and_verified_results(self):
+        text = "## Phase 1: Setup\n- [ ] T001 Prepare\n## Phase 2: Verify\n- [ ] T002 Test\n"
+        env = {
+            "SDD_CHECKPOINT_DIR": ".specify/workflows/runs/delivery-" + "a1" * 16,
+            "SPECIFY_FEATURE_DIRECTORY": "specs/scrum-1-example",
+            "SDD_JIRA_SITE": "example.atlassian.net", "SDD_JIRA_PARENT": "SCRUM-1",
+        }
+        tasks = self.feature / "tasks.md"
+        tasks.write_text(text, encoding="utf-8")
+        with patch.dict(os.environ, env):
+            sdd_jira_subtasks.prepare()
+            state = sdd_delivery.checkpoint_directory()
+            manifest_path = state / "jira-preview.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            mappings = [{"marker": phase["marker"], "key": f"SCRUM-{10 + index}"}
+                        for index, phase in enumerate(manifest["phases"])]
+            receipt = {
+                "preview_sha256": sdd_jira_subtasks.hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+                "issues": mappings,
+            }
+            (state / "jira-result.json").write_text(json.dumps(receipt), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "must be checked"):
+                sdd_jira_subtasks.prepare_status()
+            checked = text.replace("[ ]", "[x]")
+            tasks.write_text(checked, encoding="utf-8")
+            sdd_jira_subtasks.prepare_status()
+            path = state / "jira-status-preview.json"
+            preview_digest = sdd_jira_subtasks.hashlib.sha256(path.read_bytes()).hexdigest()
+            transitions = [
+                {**issue, "current_status_id": "1", "target_status": "In Review",
+                 "target_status_id": "3", "transition_id": "31", "already_in_review": False}
+                for issue in mappings
+            ]
+            # A child already in the destination needs no transition.
+            transitions[1].update(current_status_id="3", transition_id=None, already_in_review=True)
+            review = {"status": "ready", "preview_sha256": preview_digest, "issues": transitions}
+            (state / "jira-status-review.json").write_text(json.dumps(review), encoding="utf-8")
+            sdd_jira_subtasks.validate_status("status-ready")
+            result = {
+                "preview_sha256": preview_digest,
+                "issues": [{**issue, "status": "In Review", "status_id": "3"} for issue in mappings],
+            }
+            result_path = state / "jira-status-result.json"
+            result["issues"][0]["status"] = "To Do"
+            result_path.write_text(json.dumps(result), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Not all mapped"):
+                sdd_jira_subtasks.validate_status("status-completion")
+            result["issues"][0]["status"] = "In Review"
+            result_path.write_text(json.dumps(result), encoding="utf-8")
+            sdd_jira_subtasks.validate_status("status-completion")
+            transitions[0]["transition_id"] = None
+            (state / "jira-status-review.json").write_text(json.dumps(review), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "verified transition"):
+                sdd_jira_subtasks.validate_status("status-ready")
+            tasks.write_text(checked.replace("Prepare", "Changed scope"), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Task scope changed"):
+                sdd_jira_subtasks.prepare_status()
+
 
 if __name__ == "__main__":
     unittest.main()

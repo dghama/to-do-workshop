@@ -84,12 +84,14 @@ class WorkflowGates(unittest.TestCase):
                     ("commit_implementation", "commit_implementation", choice),
                     ("review-validation", "validation_review", "approve"),
                     ("commit_validation", "commit_validation", choice),
-                    ("approve-pr", "pr_approval", publish),
                 ])
+                if publish == "approve":
+                    gates.append(("approve-jira-review-status", "jira_status_approval", "approve"))
+                gates.append(("approve-pr", "pr_approval", publish))
                 for gate, verdict, value in gates:
                     self.assertEqual(result["status"], "paused", result)
                     self.assertEqual(result["current_step_id"], gate, result)
-                    if gate in {"commit_clarify", "approve-jira-subtasks", "approve-pr"}:
+                    if gate in {"commit_clarify", "approve-jira-subtasks", "approve-jira-review-status", "approve-pr"}:
                         rejected = invoke("resume", run_id, "-i", f"{verdict}=reject")
                         self.assertEqual(rejected["current_step_id"], gate, rejected)
                         self.assertEqual(rejected["status"], "paused", rejected)
@@ -101,9 +103,11 @@ class WorkflowGates(unittest.TestCase):
                 serialized = json.dumps(state)
                 if publish == "skip":
                     self.assertNotIn('"publish-jira-subtasks"', serialized)
+                    self.assertNotIn('"transition-jira-subtasks"', serialized)
                     self.assertNotIn('"create-pr"', serialized)
                 else:
                     self.assertIn('"publish-jira-subtasks"', serialized)
+                    self.assertIn('"transition-jira-subtasks"', serialized)
                     self.assertIn('"create-pr"', serialized)
 
 

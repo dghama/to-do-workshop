@@ -6,6 +6,7 @@ import type {
   HealthResponse,
   ReadinessResponse,
   Task,
+  TaskListResponse,
 } from '@todo/shared';
 
 export type {
@@ -16,6 +17,7 @@ export type {
   HealthResponse,
   ReadinessResponse,
   Task,
+  TaskListResponse,
 };
 
 /** Raw form values before shared-contract validation. */

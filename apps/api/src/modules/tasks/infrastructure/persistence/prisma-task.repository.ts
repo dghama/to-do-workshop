@@ -13,5 +13,9 @@ export function createPrismaTaskRepository(getClient: () => PrismaClient): TaskR
       const record = await getClient().task.create({ data: toPrismaCreateData(task) });
       return toTaskEntity(record);
     },
+    async findByScheduledDate(scheduledDate: string) {
+      const records = await getClient().task.findMany({ where: { scheduledDate } });
+      return records.map(toTaskEntity);
+    },
   };
 }

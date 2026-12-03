@@ -21,11 +21,20 @@ export type OpenApiRequestBody = {
   content: Record<string, OpenApiMediaType>;
 };
 
+export type OpenApiParameter = {
+  name: string;
+  in: string;
+  required?: boolean;
+  description?: string;
+  schema: OpenApiSchema;
+};
+
 export type OpenApiOperation = {
   tags: string[];
   summary: string;
   description?: string;
   operationId: string;
+  parameters?: OpenApiParameter[];
   requestBody?: OpenApiRequestBody;
   responses: Record<string, OpenApiResponse>;
 };

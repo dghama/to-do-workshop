@@ -1,5 +1,9 @@
 import request from 'supertest';
-import { API_TASKS_PATH, type CreateTaskRequest } from '@todo/shared';
+import {
+  API_TASKS_PATH,
+  type CreateTaskRequest,
+  type GetTasksByScheduledDateQuery,
+} from '@todo/shared';
 import { createTestApp } from '@test-utils/app.js';
 import { aCreateTaskRequest, aTask, aTaskEntity } from '@test-utils/task.fixtures.js';
 
@@ -133,6 +137,83 @@ describe('task creation API', () => {
     });
 
     const response = await request(app).post(API_TASKS_PATH).send(aCreateTaskRequest());
+
+    expect(response.status).toBe(500);
+    expect(response.body.error.code).toBe('INTERNAL_SERVER_ERROR');
+    expect(JSON.stringify(response.body)).not.toContain('database connection secret');
+  });
+});
+
+describe('task list API', () => {
+  it('returns the requested date results in the standard success envelope', async () => {
+    const calls: GetTasksByScheduledDateQuery[] = [];
+    const task = aTask({ scheduledDate: '2026-11-27', title: 'Today' });
+    const app = createTestApp({
+      listTasksByDateUseCase: {
+        async execute(query) {
+          calls.push(query);
+          return [aTaskEntity(task)];
+        },
+      },
+    });
+
+    const response = await request(app).get(`${API_TASKS_PATH}?scheduledDate=2026-11-27`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual([task]);
+    expect(response.headers['x-request-id']).toBeTruthy();
+    expect(calls).toEqual([{ scheduledDate: '2026-11-27' }]);
+  });
+
+  it('returns an empty list as a successful result', async () => {
+    const app = createTestApp({
+      listTasksByDateUseCase: {
+        async execute() {
+          return [];
+        },
+      },
+    });
+
+    const response = await request(app).get(`${API_TASKS_PATH}?scheduledDate=2026-11-27`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ data: [] });
+  });
+
+  it.each([undefined, '2026-02-29', '2026-13-01', '27-11-2026'])(
+    'rejects a missing or invalid scheduled date: %s',
+    async (scheduledDate) => {
+      let callCount = 0;
+      const app = createTestApp({
+        listTasksByDateUseCase: {
+          async execute() {
+            callCount += 1;
+            return [];
+          },
+        },
+      });
+      const path = scheduledDate
+        ? `${API_TASKS_PATH}?scheduledDate=${scheduledDate}`
+        : API_TASKS_PATH;
+
+      const response = await request(app).get(path);
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('INVALID_REQUEST_QUERY');
+      expect(callCount).toBe(0);
+    },
+  );
+
+  it('returns a safe error when loading tasks fails', async () => {
+    const app = createTestApp({
+      listTasksByDateUseCase: {
+        async execute() {
+          throw new Error('database connection secret');
+        },
+      },
+    });
+
+    const response = await request(app).get(`${API_TASKS_PATH}?scheduledDate=2026-11-27`);
 
     expect(response.status).toBe(500);
     expect(response.body.error.code).toBe('INTERNAL_SERVER_ERROR');

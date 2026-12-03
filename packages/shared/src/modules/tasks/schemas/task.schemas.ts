@@ -33,3 +33,9 @@ export const TaskSchema = z.object({
 });
 
 export const CreateTaskResponseSchema = TaskSchema;
+
+export const GetTasksByScheduledDateQuerySchema = z.object({
+  scheduledDate: LocalDateSchema,
+});
+
+export const TaskListResponseSchema = z.array(TaskSchema);

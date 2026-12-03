@@ -21,13 +21,14 @@ corepack pnpm dev
 
 The web app is served at `http://localhost:5173`; the API listens at `http://localhost:3000`. `pnpm dev` rebuilds shared contracts first, then starts Vite and the API through nodemon. Common endpoints are:
 
-| Method | Path                        | Purpose                             |
-| ------ | --------------------------- | ----------------------------------- |
-| `GET`  | `/api/v1/health`            | Process liveness                    |
-| `GET`  | `/api/v1/health/ready`      | Database readiness                  |
-| `POST` | `/api/v1/tasks`             | Create a scheduled/unscheduled task |
-| `GET`  | `/api/v1/docs`              | Interactive Swagger UI              |
-| `GET`  | `/api/v1/docs/openapi.json` | Machine-readable OpenAPI document   |
+| Method | Path                                     | Purpose                                     |
+| ------ | ---------------------------------------- | ------------------------------------------- |
+| `GET`  | `/api/v1/health`                         | Process liveness                            |
+| `GET`  | `/api/v1/health/ready`                   | Database readiness                          |
+| `POST` | `/api/v1/tasks`                          | Create a scheduled/unscheduled task         |
+| `GET`  | `/api/v1/tasks?scheduledDate=YYYY-MM-DD` | List tasks for a device-local calendar date |
+| `GET`  | `/api/v1/docs`                           | Interactive Swagger UI                      |
+| `GET`  | `/api/v1/docs/openapi.json`              | Machine-readable OpenAPI document           |
 
 Swagger UI is enabled by default outside production; set `API_DOCS_ENABLED=false` (or `true` in production) to control it explicitly. The live document is generated from the shared Zod contracts.
 

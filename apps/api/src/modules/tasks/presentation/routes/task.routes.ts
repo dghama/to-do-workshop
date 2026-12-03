@@ -4,6 +4,10 @@ import {
   getCreateTaskBody,
   validateCreateTaskBody,
 } from '@modules/tasks/presentation/validators/create-task.validator.js';
+import {
+  getListTasksByDateQuery,
+  validateListTasksByDateQuery,
+} from '@modules/tasks/presentation/validators/list-tasks-query.validator.js';
 import { sendSuccess } from '@utils/api-response.js';
 
 export const TASKS_ROUTE = '/tasks';
@@ -14,6 +18,15 @@ export type TasksRouterDependencies = {
 
 export function createTasksRouter({ controller }: TasksRouterDependencies): Router {
   const router = Router();
+
+  router.get(TASKS_ROUTE, validateListTasksByDateQuery, async (_request, response, next) => {
+    try {
+      const tasks = await controller.listTasksByScheduledDate(getListTasksByDateQuery(response));
+      sendSuccess(response, 200, tasks);
+    } catch (error) {
+      next(error);
+    }
+  });
 
   router.post(TASKS_ROUTE, validateCreateTaskBody, async (_request, response, next) => {
     try {

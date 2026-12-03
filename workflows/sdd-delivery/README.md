@@ -2,7 +2,9 @@
 
 This Windows PowerShell workflow runs Specify for new features, then Clarify,
 Plan, Tasks, Checklist, Analyze, Implement, project validation and an optional
-PR. Existing features skip Specify. It requires the project's ratified
+PR, with explicit commit-or-skip checkpoints after each stage. It can preview
+and publish one Jira subtask per generated task phase. Existing features skip
+Specify. It requires the project's ratified
 constitution and the installed Copilot skills/presets. It does not update the
 constitution, create it automatically, deploy, merge, or push.
 
@@ -51,8 +53,9 @@ permissions again in each shell used to resume it.
   descriptions, inputs or agent output.
 - Specify, Clarify, Plan, Tasks and Implement may change files. Plan and Tasks
   may overwrite existing artifacts after the specification review gate. Optional
-  commit hooks should not be approved; commit and push are manual. Inspect the
-  checkout and all changes before committing.
+  commit hooks remain disabled. Only the dedicated checkpoint helper commits
+  after your explicit choice; push remains manual. Inspect the actual diff,
+  checkout and proposed paths before approving a commit.
 - Do not approve the analysis gate with critical findings, unanswered product
   or security decisions, or an incomplete checklist without explicitly
   resolving the decision. Agent output is not machine-verified for severity.
@@ -69,14 +72,89 @@ Example for an existing feature (select `yes` or `no` for actual impacts):
   'description=SCRUM-16 create a task',
   'persistence=yes',
   'ui=yes',
-  'base=develop'
+  'base=develop',
+  'jira_subtasks=yes',
+  'jira_site=your-site.atlassian.net',
+  'jira_parent=SCRUM-16'
 )
 ```
 
 For a new feature use `mode=new` and a nonexistent feature directory. The
 base is the intended GitHub PR base branch; verify it with your team. The mode,
 feature, impact selections and base are fixed at start. A wrong selection
-requires a new run.
+requires a new run. Use your actual Jira site. Set `jira_subtasks=no` to omit
+Jira publishing; it defaults to `no` for non-Jira/manual workflows. The agent
+should offer this selection when starting a Jira-backed feature.
+
+## Commit checkpoints
+
+Specify, Clarify, Plan, Tasks, Checklist, Analyze, Implement and the reviewed
+validation stage each produce a suggested message and explicit path list.
+Choose `commit`, `skip` or `reject` at the active checkpoint:
+
+```powershell
+.\scripts\sdd-workflow.ps1 -Action resume -RunId '<run-id>' -Verdict commit
+# Or preserve changes and proceed:
+.\scripts\sdd-workflow.ps1 -Action resume -RunId '<run-id>' -Verdict skip
+```
+
+The helper excludes paths already dirty at workflow preflight, preserves
+unrelated staged changes, includes pending scoped work from earlier skipped
+checkpoints, checks branch/HEAD and file freshness, and commits only the reviewed
+paths with the Copilot co-author trailer. It does not stash, reset, amend,
+switch branches, force push or create empty commits. Inspect the path exclusions:
+pre-existing dirty files require a separate manual decision, even if a stage
+also modified them. New concurrent edits cannot be attributed automatically;
+review every proposed path. A commit before validation does not claim tests pass.
+
+If a proposed file or HEAD changes after review, automatic commit fails. Do not
+silently regenerate a proposal under the old approval: review the new diff and
+start a new existing-feature run, or handle the commit manually. A retry after
+Git already created the exact checkpoint commit detects its unique trailer
+instead of creating a duplicate.
+
+## Jira phase subtasks
+
+After Tasks and its commit checkpoint, enabled Jira publishing builds a local
+manifest from every nonempty `## Phase N:` section. It preserves task IDs,
+scope, dependencies and verification text. The `sdd-jira-phase-subtasks` skill
+verifies the exact related parent, project subtask type, required create fields
+and all existing children, then presents a preview. At `approve-jira-subtasks`,
+choose `approve`, `skip` or `reject`. No Jira writes happen in preview mode.
+
+Use the related story/task (for example SCRUM-16), not its epic parent. The
+selected feature key must match that parent. The skill does not invent
+assignees, priorities, estimates or statuses, nor create dependency links.
+It reuses exact marker-matched subtasks without editing them. Ambiguous matches,
+content drift, missing metadata and authentication failures stop publication.
+Changed tasks require a new preview and new approval.
+
+Preview, review and partial mapping receipts live in the wrapper's ignored
+checkpoint directory under `.specify/workflows/runs/delivery-<id>/`. Publishing
+records each verified child immediately. After an uncertain response, it
+reconciles live Jira before retrying; it never blindly creates another issue.
+Do not run concurrent publishers for the same parent: Jira does not enforce
+marker uniqueness. External writes cannot be rolled back transactionally.
+Atlassian access and minimal user-configured MCP permissions are required in
+the Copilot CLI used by Specify; an app-only connection is not proof that this
+CLI can access Jira. The local manifest can be generated without Jira access.
+
+### Move implemented subtasks to In Review
+
+When Jira phase publishing was approved, the workflow offers a separate status
+preview after implementation, required validation, the validation review and
+the final commit checkpoint. Every phase task must be checked. Only checkbox
+completion changes are allowed since the creation preview; changed scope or
+incomplete mappings block status updates.
+
+The skill verifies mapped children and discovers each issue's available
+transitions to **In Review**. At `approve-jira-review-status`, choose `approve`,
+`skip` or `reject`. Creation approval never grants status-change approval.
+Already-In-Review issues are verified no-ops; terminal issues, missing direct
+transitions, ambiguous targets and required-field decisions stop the operation.
+It never updates the parent ticket, forces an intermediate transition, or
+marks work Done. Partial receipts allow retry by reading live status first.
+Your Jira workflow must actually provide the In Review destination.
 
 ## Review and resume
 
@@ -99,6 +177,11 @@ and start a new run rather than editing the state file.
 Review the spec and its clarifications, plan, tasks/checklists and analysis,
 then implementation and actual validation evidence at the respective gates.
 The task-completion check is not a substitute for review.
+The wrapper checks that your verdict belongs to the active gate. Review
+approval never grants approval for a later commit, Jira write or PR.
+Runs created with the older workflow definition retain that definition; start
+a new existing-feature run to use the new checkpoints rather than resuming an
+old run.
 
 For persistence impact, implement a root `test:persistence` package script
 that proves the feature against the provided `DATABASE_URL`, including
@@ -118,11 +201,22 @@ checks or missing persistence scripts stop the workflow.
 
 ## Pull request
 
-After the validation gate, review and manually commit and push the feature
-branch to `origin`. Prepare a PR body using `.github/pull_request_template.md`,
-preserving all headings, comments and checklist items, and record exact
-validation commands and outcomes. Use a file outside the worktree or an ignored
-file. At the PR gate, supply the title and body path with approval:
+After the validation review and final commit-or-skip checkpoint, a dedicated
+Copilot prompt proposes a title, template-based body and readiness summary.
+It must preserve all template headings, comments and checklist items and
+record exact validation commands and outcomes, including checks not run.
+The proposal is stored in the ignored checkpoint directory and displayed at
+the PR gate; preparation never creates a PR.
+
+Review it, manually commit any excluded changes if appropriate, and push the
+feature branch to `origin`. Choose `approve` to create the proposed PR,
+`skip` to finish without a PR, or `reject` to remain paused:
+
+```powershell
+.\scripts\sdd-workflow.ps1 -Action resume -RunId '<run-id>' -Verdict approve
+```
+
+You may instead supply an explicitly reviewed title and body file at approval:
 
 ```powershell
 .\scripts\sdd-workflow.ps1 -Action resume -RunId '<run-id>' -Verdict approve -WorkflowInput @(

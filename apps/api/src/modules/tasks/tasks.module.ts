@@ -5,6 +5,10 @@ import {
   createTaskUseCase,
   type CreateTaskUseCase,
 } from '@modules/tasks/application/use-cases/create-task.use-case.js';
+import {
+  listTasksByDateUseCase,
+  type ListTasksByDateUseCase,
+} from '@modules/tasks/application/use-cases/list-tasks-by-date.use-case.js';
 import type { TaskRepository } from '@modules/tasks/application/interfaces/task.repository.js';
 import { createPrismaTaskRepository } from '@modules/tasks/infrastructure/persistence/prisma-task.repository.js';
 import {
@@ -17,6 +21,7 @@ export type TasksModuleDependencies = {
   getClient?: () => PrismaClient;
   repository?: TaskRepository;
   createTaskUseCase?: CreateTaskUseCase;
+  listTasksByDateUseCase?: ListTasksByDateUseCase;
   now?: () => Date;
   generateId?: () => string;
 };
@@ -24,6 +29,7 @@ export type TasksModuleDependencies = {
 export type TasksModule = {
   repository: TaskRepository;
   createTask: CreateTaskUseCase;
+  listTasksByDate: ListTasksByDateUseCase;
   controller: TasksController;
   router: Router;
 };
@@ -40,8 +46,13 @@ export function createTasksModule(dependencies: TasksModuleDependencies = {}): T
       ...(dependencies.now ? { now: dependencies.now } : {}),
       ...(dependencies.generateId ? { generateId: dependencies.generateId } : {}),
     });
-  const controller = createTasksController({ createTask });
+  const listTasksByDate =
+    dependencies.listTasksByDateUseCase ?? listTasksByDateUseCase({ repository });
+  const controller = createTasksController({
+    createTask,
+    listTasksByScheduledDate: listTasksByDate,
+  });
   const router = createTasksRouter({ controller });
 
-  return { repository, createTask, controller, router };
+  return { repository, createTask, listTasksByDate, controller, router };
 }

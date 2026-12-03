@@ -1,0 +1,137 @@
+openapi: 3.1.0
+info:
+  title: To-Do Workshop Today's Tasks API
+  version: 1.0.0
+paths:
+  /api/v1/tasks:
+    get:
+      summary: List tasks scheduled for a local calendar date
+      description: Returns tasks whose scheduledDate exactly matches the date supplied by the device-local dashboard.
+      operationId: listTasksByScheduledDate
+      parameters:
+        - name: scheduledDate
+          in: query
+          required: true
+          description: A valid YYYY-MM-DD calendar date derived in the device's local timezone.
+          schema:
+            type: string
+            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        '200':
+          description: Matching tasks, or an empty list when no tasks match.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListSuccess'
+        '400':
+          description: The scheduledDate query parameter is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error:
+                  code: INVALID_REQUEST_QUERY
+                  message: Request query validation failed.
+                  requestId: 7ed7fca2-47a5-4afe-a7f3-641765031502
+        '429':
+          description: Rate limited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Tasks could not be loaded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+components:
+  schemas:
+    TaskListSuccess:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+    Task:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - scheduledDate
+        - startTime
+        - endTime
+        - completed
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type:
+            - string
+            - 'null'
+        scheduledDate:
+          type:
+            - string
+            - 'null'
+          format: date
+        startTime:
+          type:
+            - string
+            - 'null'
+        endTime:
+          type:
+            - string
+            - 'null'
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ApiError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+            - requestId
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            requestId:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                required:
+                  - path
+                  - message
+                properties:
+                  path:
+                    type: array
+                    items:
+                      type:
+                        - string
+                        - integer
+                  message:
+                    type: string

@@ -2,7 +2,9 @@ import type { Page, Route } from '@playwright/test';
 import { API_TASKS_PATH } from '@todo/shared';
 import { HEADERS, HTTP_STATUS } from '@constants/api';
 
-const TASK_CREATION_GLOB = `**${API_TASKS_PATH}`;
+const TASK_CREATION_MATCHER = (url: URL) => url.pathname === API_TASKS_PATH && url.search === '';
+const TASK_LIST_MATCHER = (url: URL) =>
+  url.pathname === API_TASKS_PATH && url.searchParams.has('scheduledDate');
 
 /** Controls the task-creation endpoint from browser scenarios, including
  * success, structured failures, network failures and slow responses. */
@@ -10,7 +12,47 @@ export class ApiMock {
   constructor(private readonly page: Page) {}
 
   private routeTaskCreation(handler: (route: Route) => Promise<void>): Promise<unknown> {
-    return this.page.route(TASK_CREATION_GLOB, handler);
+    return this.page.route(TASK_CREATION_MATCHER, async (route) => {
+      if (route.request().method() !== 'POST') {
+        await route.continue();
+        return;
+      }
+      await handler(route);
+    });
+  }
+
+  private routeTaskList(handler: (route: Route) => Promise<void>): Promise<unknown> {
+    return this.page.route(TASK_LIST_MATCHER, handler);
+  }
+
+  async succeedWithTodayTasks(body: unknown): Promise<void> {
+    await this.routeTaskList((route) =>
+      route.fulfill({
+        status: HTTP_STATUS.ok,
+        contentType: 'application/json',
+        body: JSON.stringify(body),
+      }),
+    );
+  }
+
+  async failTodayTasks(code: string, message: string): Promise<void> {
+    await this.routeTaskList((route) =>
+      route.fulfill({
+        status: HTTP_STATUS.serverError,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: {
+            code,
+            message,
+            requestId: 'e2e-request-id',
+          },
+        }),
+      }),
+    );
+  }
+
+  async resetTodayTasks(): Promise<void> {
+    await this.page.unroute(TASK_LIST_MATCHER);
   }
 
   async succeedWith(body: unknown, status: number = HTTP_STATUS.created): Promise<void> {
@@ -79,7 +121,8 @@ export class ApiMock {
   }
 
   async reset(): Promise<void> {
-    await this.page.unroute(TASK_CREATION_GLOB);
+    await this.page.unroute(TASK_CREATION_MATCHER);
+    await this.resetTodayTasks();
   }
 
   static successEnvelope(data: unknown): { data: unknown } {

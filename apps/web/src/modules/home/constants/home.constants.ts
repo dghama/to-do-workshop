@@ -1,6 +1,9 @@
 export const HOME_PAGE_COPY = {
-  eyebrow: 'Spec-driven workshop',
-  heading: 'Ready for the next specification',
-  description: 'A small, tested foundation for exploring a task workflow end to end.',
+  eyebrow: 'Today',
+  heading: "Today's tasks",
+  description: 'Review your scheduled tasks and today’s progress.',
   createTaskLink: 'Create a task',
+  loading: "Loading today's tasks…",
+  empty: 'No tasks scheduled for today.',
+  error: "Today's tasks could not be loaded.",
 } as const;

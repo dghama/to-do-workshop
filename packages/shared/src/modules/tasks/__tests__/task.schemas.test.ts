@@ -1,6 +1,8 @@
 import {
   CreateTaskRequestSchema,
   CreateTaskResponseSchema,
+  GetTasksByScheduledDateQuerySchema,
+  TaskListResponseSchema,
   TASK_TITLE_MAX_LENGTH,
 } from '@modules/tasks/index.js';
 import { aCreateTaskRequest, aTaskResponse } from '@test-utils/task.fixtures.js';
@@ -86,5 +88,35 @@ describe('CreateTaskResponseSchema', () => {
     const withoutId: Record<string, unknown> = { ...aTaskResponse() };
     delete withoutId.id;
     expect(CreateTaskResponseSchema.safeParse(withoutId).success).toBe(false);
+  });
+});
+
+describe('GetTasksByScheduledDateQuerySchema', () => {
+  it('accepts a valid local calendar date', () => {
+    expect(GetTasksByScheduledDateQuerySchema.parse({ scheduledDate: '2026-11-27' })).toEqual({
+      scheduledDate: '2026-11-27',
+    });
+  });
+
+  it.each([
+    {},
+    { scheduledDate: '2026-02-29' },
+    { scheduledDate: '2026-13-01' },
+    { scheduledDate: '27-11-2026' },
+  ])('rejects a missing or invalid date query: %j', (query) => {
+    expect(GetTasksByScheduledDateQuerySchema.safeParse(query).success).toBe(false);
+  });
+});
+
+describe('TaskListResponseSchema', () => {
+  it('accepts an empty task list', () => {
+    expect(TaskListResponseSchema.parse([])).toEqual([]);
+  });
+
+  it('validates every task in the list', () => {
+    expect(TaskListResponseSchema.parse([aTaskResponse()])).toEqual([aTaskResponse()]);
+    expect(TaskListResponseSchema.safeParse([{ title: 'Missing task fields' }]).success).toBe(
+      false,
+    );
   });
 });

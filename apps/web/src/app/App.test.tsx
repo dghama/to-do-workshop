@@ -9,7 +9,7 @@ describe('application shell', () => {
     render(<App router={createMemoryRouter(routeDefinitions, { initialEntries: ['/'] })} />);
 
     expect(screen.getByRole('link', { name: 'To-Do Workshop home' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Ready for the next specification' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: "Today's tasks" })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Create a task' })).toHaveAttribute(
       'href',
       '/tasks/new',

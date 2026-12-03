@@ -23,8 +23,24 @@ describe('OpenAPI document', () => {
   });
 
   it('points task responses at generated envelope schemas', () => {
+    const listTasks = document.paths[API_TASKS_PATH]?.get;
     const createTask = document.paths[API_TASKS_PATH]?.post;
 
+    expect(listTasks?.parameters).toEqual([
+      expect.objectContaining({
+        name: 'scheduledDate',
+        in: 'query',
+        required: true,
+      }),
+    ]);
+    expect(listTasks?.responses['200']?.content?.['application/json']?.schema).toEqual({
+      $ref: '#/components/schemas/TaskListSuccessEnvelope',
+    });
+    expect(document.components.schemas.TaskListSuccessEnvelope).toMatchObject({
+      type: 'object',
+      required: ['data'],
+      properties: { data: { $ref: '#/components/schemas/TaskList' } },
+    });
     expect(createTask?.requestBody?.content['application/json']?.schema).toEqual({
       $ref: '#/components/schemas/CreateTaskRequest',
     });
@@ -39,6 +55,7 @@ describe('OpenAPI document', () => {
   });
 
   it('describes validation, rate limiting, and readiness errors', () => {
+    expect(document.paths[API_TASKS_PATH]?.get?.responses['400']).toBeDefined();
     expect(document.paths[API_TASKS_PATH]?.post?.responses['400']).toBeDefined();
     expect(document.paths[API_TASKS_PATH]?.post?.responses['429']).toBeDefined();
     expect(document.paths[API_READINESS_PATH]?.get?.responses['503']).toBeDefined();

@@ -5,11 +5,13 @@ import {
   CreateTaskResponseSchema,
   HealthResponseSchema,
   ReadinessResponseSchema,
+  TaskListResponseSchema,
   type ApiErrorResponse,
   type ApiSuccessResponse,
   type CreateTaskResponse,
   type HealthResponse,
   type ReadinessResponse,
+  type TaskListResponse,
 } from '@todo/shared';
 
 export async function readApiSuccess(response: APIResponse): Promise<ApiSuccessResponse> {
@@ -22,6 +24,10 @@ export async function readApiError(response: APIResponse): Promise<ApiErrorRespo
 
 export async function readTaskResponse(response: APIResponse): Promise<CreateTaskResponse> {
   return CreateTaskResponseSchema.parse((await readApiSuccess(response)).data);
+}
+
+export async function readTaskListResponse(response: APIResponse): Promise<TaskListResponse> {
+  return TaskListResponseSchema.parse((await readApiSuccess(response)).data);
 }
 
 export async function readHealthResponse(response: APIResponse): Promise<HealthResponse> {

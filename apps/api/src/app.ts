@@ -13,12 +13,17 @@ import { createRequestLogger } from '@middleware/request-logger.js';
 import { requestIdMiddleware } from '@middleware/request-id.js';
 import { apiRateLimiter } from '@middleware/rate-limit.js';
 import { createHealthModule } from '@modules/health/index.js';
-import { createTasksModule, type CreateTaskUseCase } from '@modules/tasks/index.js';
+import {
+  createTasksModule,
+  type CreateTaskUseCase,
+  type ListTasksByDateUseCase,
+} from '@modules/tasks/index.js';
 
 export type AppDependencies = {
   logger?: Logger;
   checkDatabase?: () => Promise<void>;
   createTaskUseCase?: CreateTaskUseCase;
+  listTasksByDateUseCase?: ListTasksByDateUseCase;
   now?: () => Date;
   generateId?: () => string;
   docsEnabled?: boolean;
@@ -35,6 +40,9 @@ export function createApp(dependencies: AppDependencies = {}): Express {
   const tasksModule = createTasksModule({
     ...(dependencies.createTaskUseCase
       ? { createTaskUseCase: dependencies.createTaskUseCase }
+      : {}),
+    ...(dependencies.listTasksByDateUseCase
+      ? { listTasksByDateUseCase: dependencies.listTasksByDateUseCase }
       : {}),
     ...(dependencies.now ? { now: dependencies.now } : {}),
     ...(dependencies.generateId ? { generateId: dependencies.generateId } : {}),

@@ -17,6 +17,7 @@ export class HomePage {
   async expectReady(): Promise<void> {
     await this.shell.expectVisible();
     await expect(this.page.getByRole('heading', { name: UI_COPY.homeHeading })).toBeVisible();
+    await expect(this.page.getByText(UI_COPY.homeDescription)).toBeVisible();
     await expect(this.page.getByRole('link', { name: UI_COPY.createTaskLink })).toHaveAttribute(
       'href',
       WEB_ROUTES.createTask,

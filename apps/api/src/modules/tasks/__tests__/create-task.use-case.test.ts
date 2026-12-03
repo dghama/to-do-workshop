@@ -16,6 +16,9 @@ function recordingRepository() {
       saved.push(task);
       return task;
     },
+    async findByScheduledDate() {
+      return [];
+    },
   };
   return { saved, repository };
 }
@@ -77,6 +80,9 @@ describe('create task use case', () => {
     const repository: TaskRepository = {
       async create() {
         return persisted;
+      },
+      async findByScheduledDate() {
+        return [];
       },
     };
 

@@ -1,7 +1,13 @@
 /** User-visible strings asserted by browser scenarios. */
 export const UI_COPY = {
   brand: 'To-Do Workshop home',
-  homeHeading: 'Ready for the next specification',
+  homeHeading: "Today's tasks",
+  homeDescription: 'Review your scheduled tasks and today’s progress.',
+  homeLoading: "Loading today's tasks…",
+  homeEmpty: 'No tasks scheduled for today.',
+  homeError: "Today's tasks could not be loaded.",
+  todayProgress: 'Progress',
+  todayTaskList: "Today's tasks",
   createTaskLink: 'Create a task',
   createTaskHeading: 'Create a task',
   save: 'Save task',
